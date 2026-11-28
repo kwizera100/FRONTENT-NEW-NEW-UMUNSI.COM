@@ -27,8 +27,16 @@ export function PremiumSync() {
             }));
           }
           if (d?.active) {
-            localStorage.setItem("umunsi_subscribed", "active");
-            localStorage.setItem("umunsi_subscription_plan", "account");
+            // Fresh device/browser: flag wasn't set yet — reload once so the
+            // nginx-injected ad scripts are skipped by the subscription guard.
+            if (localStorage.getItem("umunsi_subscribed") !== "active") {
+              localStorage.setItem("umunsi_subscribed", "active");
+              localStorage.setItem("umunsi_subscription_plan", "account");
+              if (d.premiumUntil) localStorage.setItem("umunsi_subscribed_until", d.premiumUntil);
+              else localStorage.removeItem("umunsi_subscribed_until");
+              window.location.reload();
+              return;
+            }
             if (d.premiumUntil) localStorage.setItem("umunsi_subscribed_until", d.premiumUntil);
             else localStorage.removeItem("umunsi_subscribed_until");
           } else if (d?.success === true && d?.active === false) {
