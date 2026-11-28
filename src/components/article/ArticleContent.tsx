@@ -164,6 +164,22 @@ export function ArticleContent({ html, isPremium, adConfig, postId }: ArticleCon
         });
         pushAd();
       });
+
+      // Retry + cleanup: AdSense marks each processed ins with
+      // data-ad-status="filled" or "unfilled". Re-push slots still waiting
+      // (e.g. the library finished loading after the first push) and drop
+      // wrappers that came back unfilled so no empty gaps stay in the text.
+      const timers = [1500, 4000, 8000].map((ms) =>
+        window.setTimeout(() => {
+          container.querySelectorAll<HTMLElement>("[data-umunsi-ad]").forEach((wrapper) => {
+            const ins = wrapper.querySelector("ins.adsbygoogle");
+            const status = ins?.getAttribute("data-ad-status");
+            if (!ins || status === "unfilled") wrapper.remove();
+            else if (!status) pushAd();
+          });
+        }, ms)
+      );
+      return () => timers.forEach((t) => window.clearTimeout(t));
     }
   }, [html, isPremium, adConfig]);
 
