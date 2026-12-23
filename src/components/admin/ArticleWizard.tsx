@@ -3,7 +3,21 @@
 import { useState, useEffect } from 'react';
 import { PostEditor } from './PostEditor';
 import '@/app/admin/posts/new/hide-sidebar.css';
-import { Image as ImageIcon, X, Menu } from 'lucide-react';
+import { Image as ImageIcon, X, Menu, LayoutDashboard, FileText, PenSquare, FolderTree, Users, MessageCircle, Coins, Crown, CreditCard, Settings } from 'lucide-react';
+
+const navItems = [
+  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin/posts', label: 'Articles', icon: FileText },
+  { href: '/admin/posts/new', label: 'New Article', icon: PenSquare },
+  { href: '/admin/media', label: 'Media', icon: ImageIcon },
+  { href: '/admin/categories', label: 'Categories', icon: FolderTree },
+  { href: '/admin/users', label: 'Users', icon: Users },
+  { href: '/admin/comments', label: 'Comments', icon: MessageCircle },
+  { href: '/admin/earnings', label: 'Earnings', icon: Coins },
+  { href: '/admin/payment', label: 'Payment & Ads', icon: Crown },
+  { href: '/admin/payments', label: 'Payments', icon: CreditCard },
+  { href: '/admin/settings', label: 'Settings', icon: Settings },
+];
 
 export function ArticleWizard() {
   const [step, setStep] = useState(1);
@@ -70,32 +84,21 @@ export function ArticleWizard() {
             className='fixed inset-0 bg-black/50 z-40'
             onClick={() => setMenuOpen(false)}
           />
-          <div className='fixed top-16 left-4 z-50 bg-white rounded-xl shadow-2xl p-4 w-64 border border-gray-200'>
-            <nav className='space-y-2'>
-              <a href='/admin' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
-                Dashboard
-              </a>
-              <a href='/admin/posts' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
-                Articles
-              </a>
-              <a href='/admin/categories' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
-                Categories
-              </a>
-              <a href='/admin/media' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
-                Media
-              </a>
-              <a href='/admin/comments' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
-                Comments
-              </a>
-              <a href='/admin/users' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
-                Users
-              </a>
-              <a href='/admin/settings' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
-                Settings
-              </a>
-              <a href='/admin/profile' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
-                Profile
-              </a>
+          <div className='fixed top-16 left-4 z-50 bg-white rounded-xl shadow-2xl p-4 w-72 border border-gray-200'>
+            <nav className='space-y-1'>
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    className='flex items-center gap-3 px-4 py-3 hover:bg-gray-100 rounded-lg text-gray-700 font-medium transition-colors'
+                  >
+                    <Icon className='w-5 h-5 text-gray-500' />
+                    {item.label}
+                  </a>
+                );
+              })}
             </nav>
           </div>
         </>
