@@ -1,7 +1,7 @@
 "use client";
 
-import { ArticleWizard } from "@/components/admin/ArticleWizard";
+import { PostEditor } from "@/components/admin/PostEditor";
 
 export default function NewPostPage() {
-  return <ArticleWizard />;
+  return <PostEditor mode="create" />;
 }
