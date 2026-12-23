@@ -3,10 +3,11 @@
 import { useState, useEffect } from 'react';
 import { PostEditor } from './PostEditor';
 import '@/app/admin/posts/new/hide-sidebar.css';
-import { Image as ImageIcon, X } from 'lucide-react';
+import { Image as ImageIcon, X, Menu } from 'lucide-react';
 
 export function ArticleWizard() {
   const [step, setStep] = useState(1);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [categories, setCategories] = useState<any[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
   const [coverImage, setCoverImage] = useState('');
@@ -48,14 +49,57 @@ export function ArticleWizard() {
   };
 
   return (
-    <div className='min-h-screen bg-white'>
+    <div className='min-h-screen bg-white relative'>
       <header className='border-b border-gray-100 px-4 sm:px-6 lg:px-8 py-4'>
         <div className='max-w-5xl mx-auto flex items-center justify-between'>
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className='p-2 hover:bg-gray-100 rounded-lg transition-colors'
+          >
+            <Menu className='w-6 h-6 text-gray-700' />
+          </button>
           <div className='text-sm font-medium text-gray-500'>
             Step {step} of 2 - {step === 1 ? 'Write' : 'Last Publish'}
           </div>
         </div>
       </header>
+
+      {menuOpen && (
+        <>
+          <div
+            className='fixed inset-0 bg-black/50 z-40'
+            onClick={() => setMenuOpen(false)}
+          />
+          <div className='fixed top-16 left-4 z-50 bg-white rounded-xl shadow-2xl p-4 w-64 border border-gray-200'>
+            <nav className='space-y-2'>
+              <a href='/admin' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
+                Dashboard
+              </a>
+              <a href='/admin/posts' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
+                Articles
+              </a>
+              <a href='/admin/categories' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
+                Categories
+              </a>
+              <a href='/admin/media' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
+                Media
+              </a>
+              <a href='/admin/comments' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
+                Comments
+              </a>
+              <a href='/admin/users' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
+                Users
+              </a>
+              <a href='/admin/settings' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
+                Settings
+              </a>
+              <a href='/admin/profile' className='block px-4 py-2 hover:bg-gray-100 rounded-lg text-gray-700 font-medium'>
+                Profile
+              </a>
+            </nav>
+          </div>
+        </>
+      )}
 
       {step === 1 && (
         <div className='max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
