@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { PostEditor } from './PostEditor';
 import '@/app/admin/posts/new/hide-sidebar.css';
-import { Image as ImageIcon, X, Menu, LayoutDashboard, FileText, PenSquare, FolderTree, Users, MessageCircle, Coins, Crown, CreditCard, Settings, ChevronDown } from 'lucide-react';
+import { Image as ImageIcon, X, Menu, LayoutDashboard, FileText, PenSquare, FolderTree, Users, MessageCircle, Coins, Crown, CreditCard, Settings, ChevronDown, ArrowLeft } from 'lucide-react';
 
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -63,18 +63,25 @@ export function ArticleWizard() {
   };
 
   const handlePublish = () => {
-    // Trigger the publish button click in PostEditor
-    const publishButtons = document.querySelectorAll('button');
-    for (const btn of Array.from(publishButtons)) {
-      if (btn.textContent?.includes('Publish') || btn.textContent?.includes('Last Publish')) {
-        (btn as HTMLButtonElement).click();
-        return;
+    // Go back to step 1 and trigger the actual publish from PostEditor
+    setStep(1);
+    setTimeout(() => {
+      const publishButtons = Array.from(document.querySelectorAll('button'));
+      for (const btn of publishButtons) {
+        if (btn.textContent?.includes('Publish Now') || btn.textContent?.includes('Publish')) {
+          (btn as HTMLButtonElement).click();
+          return;
+        }
       }
-    }
+    }, 100);
   };
 
   const scrollDown = () => {
     window.scrollBy({ top: 300, behavior: 'smooth' });
+  };
+
+  const scrollUp = () => {
+    window.scrollBy({ top: -300, behavior: 'smooth' });
   };
 
   return (
@@ -90,12 +97,20 @@ export function ArticleWizard() {
           <div className='text-sm font-medium text-gray-500'>
             Step {step} of 2 - {step === 1 ? 'Write' : 'Last Publish'}
           </div>
-          <button
-            onClick={scrollDown}
-            className='p-2 hover:bg-gray-100 rounded-lg transition-colors'
-          >
-            <ChevronDown className='w-6 h-6 text-gray-700' />
-          </button>
+          <div className='flex items-center gap-2'>
+            <button
+              onClick={scrollUp}
+              className='p-2 hover:bg-gray-100 rounded-lg transition-colors'
+            >
+              <ChevronDown className='w-6 h-6 text-gray-700 rotate-180' />
+            </button>
+            <button
+              onClick={scrollDown}
+              className='p-2 hover:bg-gray-100 rounded-lg transition-colors'
+            >
+              <ChevronDown className='w-6 h-6 text-gray-700' />
+            </button>
+          </div>
         </div>
       </header>
 
@@ -105,8 +120,8 @@ export function ArticleWizard() {
             className='fixed inset-0 bg-black/50 z-40'
             onClick={() => setMenuOpen(false)}
           />
-          <div className='fixed top-16 left-4 z-50 bg-white rounded-xl shadow-2xl p-4 w-72 border border-gray-200'>
-            <div className='flex items-center justify-between mb-4'>
+          <div className='fixed top-16 left-4 z-50 bg-white rounded-xl shadow-2xl p-4 w-72 border border-gray-200 flex flex-col max-h-[80vh]'>
+            <div className='flex items-center justify-between mb-4 shrink-0'>
               <h3 className='text-sm font-bold text-gray-900'>Navigation</h3>
               <button
                 onClick={() => setMenuOpen(false)}
@@ -115,7 +130,7 @@ export function ArticleWizard() {
                 <X className='w-4 h-4 text-gray-500' />
               </button>
             </div>
-            <nav className='space-y-1'>
+            <nav className='space-y-1 overflow-y-auto flex-1 pr-2'>
               {navItems.map((item) => {
                 const Icon = item.icon;
                 return (
@@ -124,12 +139,21 @@ export function ArticleWizard() {
                     href={item.href}
                     className='flex items-center gap-3 px-4 py-3 hover:bg-gray-100 rounded-lg text-gray-700 font-medium transition-colors'
                   >
-                    <Icon className='w-5 h-5 text-gray-500' />
+                    <Icon className='w-5 h-5 text-gray-500 shrink-0' />
                     {item.label}
                   </a>
                 );
               })}
             </nav>
+            <div className='mt-4 pt-4 border-t border-gray-200 shrink-0'>
+              <a
+                href='/admin/posts'
+                className='flex items-center gap-3 px-4 py-3 hover:bg-gray-100 rounded-lg text-gray-700 font-medium transition-colors'
+              >
+                <ArrowLeft className='w-5 h-5 text-gray-500 shrink-0' />
+                Back to Articles
+              </a>
+            </div>
           </div>
         </>
       )}
