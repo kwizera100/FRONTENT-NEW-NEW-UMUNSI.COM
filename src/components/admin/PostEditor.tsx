@@ -731,7 +731,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
 
       <div className={`grid grid-cols-1 lg:grid-cols-3 gap-6 ${isRestrictedAuthor && mode === "edit" ? "pointer-events-none opacity-60 select-none" : ""}`}>
         <div className="lg:col-span-2 space-y-5">
-          <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
+          <div className="p-5">
             <label className="text-sm font-bold text-ink-700 mb-2 block flex items-center gap-2">
               <Type className="w-4 h-4" /> Article Title
             </label>
@@ -744,7 +744,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
             />
           </div>
 
-          <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
+          <div className="p-5">
             <label className="text-sm font-bold text-ink-700 mb-2 block">
               Excerpt (Short Summary)
             </label>
@@ -757,7 +757,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
             />
           </div>
 
-          <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
+          <div className="p-5">
             <label className="text-sm font-bold text-ink-700 mb-3 block flex items-center justify-between">
               <span>Article Content</span>
               <span className="text-xs font-bold text-ink-400">HTML supported</span>
@@ -838,7 +838,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
           </div>
 
           {/* SEO card — what Google shows for this article */}
-          <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
+          <div className="p-5">
             <div className="flex items-center justify-between mb-3">
               <label className="text-sm font-bold text-ink-700">
                 SEO — Google Search
@@ -880,7 +880,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
         </div>
 
         <div className="space-y-5">
-          <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
+          <div className="p-5">
             <label className="text-sm font-bold text-ink-700 mb-3 block">
               Categories (hold Ctrl / Cmd to select more than one)
             </label>
@@ -901,7 +901,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
             </select>
           </div>
 
-          <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
+          <div className="p-5">
             <label className="text-sm font-bold text-ink-700 mb-3 block">
               Cover Image — Optional
             </label>
@@ -969,7 +969,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
             </p>
           </div>
 
-          <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
+          <div className="p-5">
             <label className="flex items-center justify-between cursor-pointer">
               <span className="text-sm font-bold text-ink-700 flex items-center gap-2">
                 <Star className="w-4 h-4 text-brand-500" />
@@ -988,7 +988,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
           </div>
 
           {/* Premium Article */}
-          <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
+          <div className="p-5">
             <label className="flex items-center justify-between cursor-pointer">
               <span className="text-sm font-bold text-ink-700 flex items-center gap-2">
                 <Crown className="w-4 h-4 text-brand-500" />
@@ -1008,7 +1008,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
 
           {/* Ad Controls */}
           {!isPremium && (
-            <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
+            <div className="p-5">
               <label className="text-sm font-bold text-ink-700 mb-3 block flex items-center gap-2">
                 <Star className="w-4 h-4 text-brand-500" /> Ad Settings
               </label>
@@ -1036,7 +1036,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
           )}
 
           {/* Sponsor */}
-          <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
+          <div className="p-5">
             <label className="text-sm font-bold text-ink-700 mb-3 block flex items-center gap-2">
               <Star className="w-4 h-4 text-brand-500" /> Sponsored By
             </label>
@@ -1060,7 +1060,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
           </div>
 
           {/* Article Payment — Pay-per-article */}
-          <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
+          <div className="p-5">
             <label className="flex items-center justify-between cursor-pointer mb-3">
               <span className="text-sm font-bold text-ink-700 flex items-center gap-2">
                 <Crown className="w-4 h-4 text-brand-500" />
@@ -1091,7 +1091,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
             )}
           </div>
 
-          <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
+          <div className="p-5">
             <label className="text-sm font-bold text-ink-700 mb-3 block flex items-center gap-2">
               <UserPlus className="w-4 h-4" /> Authors
             </label>
@@ -1177,7 +1177,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-ink-100 shadow-sm p-5">
+          <div className="p-5">
             <label className="text-sm font-bold text-ink-700 mb-3 block">
               Tags (Keywords)
             </label>
