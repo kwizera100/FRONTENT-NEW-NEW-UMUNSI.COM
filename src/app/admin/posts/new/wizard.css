@@ -1,0 +1,7 @@
+/* Hide right sidebar in PostEditor inside wizard */
+.posteditor-fullwidth div[class*="grid-cols-1"][class*="lg:grid-cols-3"] > div:nth-child(2) {
+  display: none !important;
+}
+.posteditor-fullwidth div[class*="grid-cols-1"][class*="lg:grid-cols-3"] > div:nth-child(1) {
+  grid-column: span 1 !important;
+}

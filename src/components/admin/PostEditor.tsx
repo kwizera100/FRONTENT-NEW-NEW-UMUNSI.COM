@@ -710,7 +710,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
         </div>
       )}
 
-      <div className={`grid grid-cols-1 lg:grid-cols-3 gap-6 ${isRestrictedAuthor && mode === "edit" ? "pointer-events-none opacity-60 select-none" : ""}`}>
+      <div className={`grid grid-cols-1 lg:grid-cols-3 gap-6 ${isRestrictedAuthor && mode === "edit" ? "pointer-events-none opacity-60 select-none" : ""} hide-right-sidebar`}>
         <div className="lg:col-span-2 space-y-5">
           <div className="p-5">
             <label className="text-sm font-bold text-ink-700 mb-2 block flex items-center gap-2">
