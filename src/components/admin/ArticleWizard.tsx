@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { PostEditor } from "./PostEditor";
-import { Image as ImageIcon, X, Settings } from "lucide-react";
+import { Image as ImageIcon } from "lucide-react";
 
 export function ArticleWizard() {
   const [step, setStep] = useState(1);
@@ -18,7 +18,6 @@ export function ArticleWizard() {
   const [articlePrice, setArticlePrice] = useState(0);
   const [tags, setTags] = useState<string[]>([]);
   const [tagInput, setTagInput] = useState("");
-  const [showRightMenu, setShowRightMenu] = useState(false);
 
   useEffect(() => {
     const loadCategories = async () => {
@@ -40,18 +39,10 @@ export function ArticleWizard() {
   return (
     <div className="min-h-screen bg-white">
       <header className="border-b border-gray-100 px-4 sm:px-6 lg:px-8 py-4">
-        <div className="max-w-5xl mx-auto flex items-center justify-between">
+        <div className="max-w-5xl mx-auto">
           <div className="text-sm font-medium text-gray-500">
             Step {step} of 2 - {step === 1 ? "Write" : "Last Publish"}
           </div>
-          {step === 2 && (
-            <button
-              onClick={() => setShowRightMenu(!showRightMenu)}
-              className="p-2 rounded-lg hover:bg-gray-100"
-            >
-              <Settings className="w-5 h-5 text-gray-600" />
-            </button>
-          )}
         </div>
       </header>
 
@@ -75,7 +66,7 @@ export function ArticleWizard() {
           
           <div className="mb-8">
             <label className="block text-sm font-bold text-gray-700 mb-2">
-              Cover Image
+              Cover Image — Optional
             </label>
             <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors cursor-pointer">
               <ImageIcon className="w-12 h-12 text-gray-400 mx-auto mb-3" />
@@ -85,48 +76,19 @@ export function ArticleWizard() {
 
           <div className="mb-8">
             <label className="block text-sm font-bold text-gray-700 mb-2">
-              Category
+              Categories (hold Ctrl / Cmd to select more than one)
             </label>
             <select 
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-blue-500 outline-none"
+              multiple
+              className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-blue-500 outline-none min-h-[150px]"
             >
-              <option value="">Select category...</option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.slug}>{cat.name}</option>
               ))}
             </select>
           </div>
 
-          <div className="flex justify-between items-center">
-            <button 
-              onClick={() => setStep(1)}
-              className="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition-colors"
-            >
-              ← Edit text
-            </button>
-            <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors">
-              Last Publish
-            </button>
-          </div>
-        </div>
-      )}
-
-      {showRightMenu && (
-        <>
-          <div
-            className="fixed inset-0 bg-black/50 z-40"
-            onClick={() => setShowRightMenu(false)}
-          />
-          <div className="fixed top-16 right-4 z-50 w-80 bg-white rounded-2xl shadow-2xl p-6 space-y-6">
-            <div className="flex items-center justify-between">
-              <h3 className="font-bold text-gray-900">Article Settings</h3>
-              <button onClick={() => setShowRightMenu(false)} className="p-1 hover:bg-gray-100 rounded">
-                <X className="w-5 h-5 text-gray-500" />
-              </button>
-            </div>
-
+          <div className="space-y-6 mb-8">
             <div className="flex items-center gap-3">
               <input
                 type="checkbox"
@@ -136,7 +98,7 @@ export function ArticleWizard() {
                 className="w-5 h-5 rounded border-gray-300"
               />
               <label htmlFor="featured" className="text-sm font-medium text-gray-700">
-                Featured Article
+                Featured Article — Will appear on the homepage slider
               </label>
             </div>
 
@@ -149,7 +111,7 @@ export function ArticleWizard() {
                 className="w-5 h-5 rounded border-gray-300"
               />
               <label htmlFor="premium" className="text-sm font-medium text-gray-700">
-                Premium Article
+                Premium Article (Pay to Read) — Premium articles are locked — readers pay via MTN MoMo then sign up at writer.umunsi.com to read
               </label>
             </div>
 
@@ -179,6 +141,7 @@ export function ArticleWizard() {
                   className="flex-1 px-3 py-2 rounded-lg border border-gray-300 text-sm"
                 />
               </div>
+              <p className="text-xs text-gray-400">Shows "Article Sponsored by..." at the top of the article. Link redirects to partner URL.</p>
             </div>
 
             <div className="space-y-3">
@@ -191,7 +154,7 @@ export function ArticleWizard() {
                   className="w-5 h-5 rounded border-gray-300"
                 />
                 <label htmlFor="payment" className="text-sm font-medium text-gray-700">
-                  Require Payment
+                  Require Payment for this Article
                 </label>
               </div>
               {requirePayment && (
@@ -203,10 +166,20 @@ export function ArticleWizard() {
                   className="w-32 px-3 py-2 rounded-lg border border-gray-300 text-sm"
                 />
               )}
+              <p className="text-xs text-gray-400">When ON, readers must pay this price to read the full article. They get access anytime after paying.</p>
             </div>
 
             <div className="space-y-3">
-              <p className="text-sm font-bold text-gray-700">Tags</p>
+              <p className="text-sm font-bold text-gray-700">Authors</p>
+              <p className="text-xs text-gray-400">Select from existing users or type a name. Selected authors will be shown in the article page.</p>
+              <select className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm">
+                <option>Choose existing author...</option>
+              </select>
+              <p className="text-xs text-gray-400">No authors added.</p>
+            </div>
+
+            <div className="space-y-3">
+              <p className="text-sm font-bold text-gray-700">Tags (Keywords)</p>
               <input
                 type="text"
                 value={tagInput}
@@ -231,7 +204,19 @@ export function ArticleWizard() {
               </div>
             </div>
           </div>
-        </>
+
+          <div className="flex justify-between items-center">
+            <button 
+              onClick={() => setStep(1)}
+              className="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition-colors"
+            >
+              ← Edit text
+            </button>
+            <button className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors">
+              Last Publish
+            </button>
+          </div>
+        </div>
       )}
     </div>
   );
