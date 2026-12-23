@@ -694,26 +694,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
           </div>
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
-          {isRestrictedAuthor && mode === "edit" ? null : (
-            <button
-              onClick={() => handleSave(false)}
-              disabled={saving || (isRestrictedAuthor && mode === "edit")}
-              className="flex-1 sm:flex-initial px-4 py-2.5 bg-white border border-ink-200 hover:bg-ink-50 text-ink-800 font-bold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 text-sm shadow-sm"
-            >
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-              Save Draft
-            </button>
-          )}
-          {canRelease && (
-            <button
-              onClick={() => handleSave(true)}
-              disabled={saving}
-              className="flex-1 sm:flex-initial px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 text-sm shadow-sm"
-            >
-              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />}
-              Publish Now
-            </button>
-          )}
+
         </div>
       </div>
 
