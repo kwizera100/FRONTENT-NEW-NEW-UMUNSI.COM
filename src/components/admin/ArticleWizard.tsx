@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { PostEditor } from "./PostEditor";
-import { ImageUploader } from "./ImageUploader";
+import { Image as ImageIcon, X } from "lucide-react";
 
 export function ArticleWizard() {
   const [step, setStep] = useState(1);
@@ -37,6 +37,17 @@ export function ArticleWizard() {
     loadCategories();
   }, []);
 
+  const handleCoverUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setCoverImage(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white">
       <header className="border-b border-gray-100 px-4 sm:px-6 lg:px-8 py-4">
@@ -70,22 +81,34 @@ export function ArticleWizard() {
               Cover Image — Optional
             </label>
             {coverImage ? (
-              <div className="space-y-3">
-                <div className="relative aspect-[16/9] rounded-xl overflow-hidden bg-gray-100">
-                  <img src={coverImage} alt="" className="w-full h-full object-cover" />
-                  <button
-                    onClick={() => setCoverImage("")}
-                    className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center"
-                  >
-                    ×
-                  </button>
-                </div>
+              <div className="relative aspect-[16/9] rounded-xl overflow-hidden bg-gray-100">
+                <img src={coverImage} alt="Cover" className="w-full h-full object-cover" />
+                <button
+                  onClick={() => setCoverImage("")}
+                  className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center"
+                >
+                  <X className="w-4 h-4" />
+                </button>
               </div>
             ) : (
-              <ImageUploader
-                onUploadComplete={(url) => setCoverImage(url)}
-                compact
-              />
+              <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors">
+                <ImageIcon className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                <p className="text-gray-500 mb-2">Upload from device or paste a URL</p>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleCoverUpload}
+                  className="hidden"
+                  id="cover-upload"
+                />
+                <label
+                  htmlFor="cover-upload"
+                  className="inline-block px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm cursor-pointer transition-colors"
+                >
+                  Upload Image
+                </label>
+                <p className="text-xs text-gray-400 mt-2">Not required</p>
+              </div>
             )}
           </div>
 
@@ -118,7 +141,7 @@ export function ArticleWizard() {
                 className="w-5 h-5 rounded border-gray-300"
               />
               <label htmlFor="featured" className="text-sm font-medium text-gray-700">
-                Featured Article — Will appear on the homepage slider
+                Featured Article
               </label>
             </div>
 
@@ -131,7 +154,7 @@ export function ArticleWizard() {
                 className="w-5 h-5 rounded border-gray-300"
               />
               <label htmlFor="premium" className="text-sm font-medium text-gray-700">
-                Premium Article (Pay to Read) — Premium articles are locked — readers pay via MTN MoMo then sign up at writer.umunsi.com to read.
+                Premium Article (Pay to Read)
               </label>
             </div>
 
@@ -150,7 +173,7 @@ export function ArticleWizard() {
                   type="text"
                   value={sponsorName}
                   onChange={(e) => setSponsorName(e.target.value)}
-                  placeholder="Sponsored By name"
+                  placeholder="Sponsored By"
                   className="flex-1 px-3 py-2 rounded-lg border border-gray-300 text-sm"
                 />
                 <input
@@ -161,7 +184,6 @@ export function ArticleWizard() {
                   className="flex-1 px-3 py-2 rounded-lg border border-gray-300 text-sm"
                 />
               </div>
-              <p className="text-xs text-gray-400">Shows "Article Sponsored by..." at the top of the article. Link redirects to partner URL.</p>
             </div>
 
             <div className="space-y-3">
@@ -186,12 +208,10 @@ export function ArticleWizard() {
                   className="w-32 px-3 py-2 rounded-lg border border-gray-300 text-sm"
                 />
               )}
-              <p className="text-xs text-gray-400">When ON, readers must pay this price to read the full article. They get access anytime after paying.</p>
             </div>
 
             <div className="space-y-3">
               <p className="text-sm font-bold text-gray-700">Authors</p>
-              <p className="text-xs text-gray-400">Select from existing users or type a name. Selected authors will be shown in the article page.</p>
               <select className="w-full px-3 py-2 rounded-lg border border-gray-300 text-sm">
                 <option>Choose existing author...</option>
               </select>
