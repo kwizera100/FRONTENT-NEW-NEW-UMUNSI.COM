@@ -83,76 +83,7 @@ export default function AdminLayout({
   return (
     <div className="min-h-screen bg-ink-50 flex">
       {/* Sidebar */}
-      <aside
-        className={cn(
-          "fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-ink-900 text-white flex flex-col transition-transform duration-300",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full"
-        )}
-      >
-        {/* Logo */}
-        <div className="h-16 flex items-center gap-2 px-6 border-b border-white/10">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/images/umunsi-logo.jpg"
-            alt="Umunsi.com"
-            className="w-9 h-9 rounded-lg object-cover"
-          />
-          <div>
-            <span className="font-black text-lg">Umunsi</span>
-            <span className="text-brand-500 font-black text-lg">.com</span>
-          </div>
-        </div>
 
-        {/* Nav */}
-        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-          {visibleNavItems.map((item) => {
-            const active =
-              item.href === "/admin"
-                ? pathname === "/admin"
-                : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setSidebarOpen(false)}
-                className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold transition-colors",
-                  active
-                    ? "bg-brand-600 text-white"
-                    : "text-white/60 hover:text-white hover:bg-white/10"
-                )}
-              >
-                <item.icon className="w-5 h-5" />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* Bottom */}
-        <div className="p-3 border-t border-white/10 space-y-1">
-          <Link
-            href="/"
-            target="_blank"
-            className="flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-white/60 hover:text-white hover:bg-white/10 transition-colors"
-          >
-            <Eye className="w-5 h-5" />
-            View Site
-          </Link>
-          <button
-            onClick={() => {
-              localStorage.removeItem("umunsi_admin_auth");
-              localStorage.removeItem("umunsi_admin_token");
-              localStorage.removeItem("umunsi_admin_user");
-              router.push("/admin/login");
-            }}
-            className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-semibold text-white/60 hover:text-white hover:bg-red-600/20 transition-colors"
-          >
-            <LogOut className="w-5 h-5" />
-            Logout
-          </button>
-        </div>
-      </aside>
 
       {/* Overlay */}
       {sidebarOpen && (
@@ -163,7 +94,7 @@ export default function AdminLayout({
       )}
 
       {/* Main content */}
-      <div className="flex-1 min-w-0 flex flex-col">
+      <div className="flex-1 min-w-0 flex flex-col w-full">
         {/* Top bar */}
         <header className="h-16 bg-white border-b border-ink-100 flex items-center justify-between px-4 lg:px-6 sticky top-0 z-30">
           <div className="flex items-center gap-3">
