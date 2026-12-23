@@ -1,9 +1,10 @@
-/* Hide right sidebar on desktop */
+/* Hide right sidebar on desktop and make content full-width */
 @media (min-width: 1024px) {
   .hide-right-sidebar .grid > div:nth-child(2) {
     display: none !important;
   }
   .hide-right-sidebar .grid > div:nth-child(1) {
-    grid-column: span 1 !important;
+    grid-column: span 2 !important;
+    max-width: 100% !important;
   }
 }
