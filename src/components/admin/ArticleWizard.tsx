@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { PostEditor } from "./PostEditor";
-import { Image as ImageIcon } from "lucide-react";
+import { ImageUploader } from "./ImageUploader";
 
 export function ArticleWizard() {
   const [step, setStep] = useState(1);
   const [categories, setCategories] = useState<any[]>([]);
-  const [selectedCategory, setSelectedCategory] = useState("");
+  const [selectedCategories, setSelectedCategories] = useState<string[]>([]);
+  const [coverImage, setCoverImage] = useState("");
   const [featured, setFeatured] = useState(false);
   const [premium, setPremium] = useState(false);
   const [showAdsense, setShowAdsense] = useState(true);
@@ -39,7 +40,7 @@ export function ArticleWizard() {
   return (
     <div className="min-h-screen bg-white">
       <header className="border-b border-gray-100 px-4 sm:px-6 lg:px-8 py-4">
-        <div className="max-w-5xl mx-auto">
+        <div className="max-w-5xl mx-auto flex items-center justify-between">
           <div className="text-sm font-medium text-gray-500">
             Step {step} of 2 - {step === 1 ? "Write" : "Last Publish"}
           </div>
@@ -68,10 +69,24 @@ export function ArticleWizard() {
             <label className="block text-sm font-bold text-gray-700 mb-2">
               Cover Image — Optional
             </label>
-            <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors cursor-pointer">
-              <ImageIcon className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-              <p className="text-gray-500">Upload from device or paste a URL</p>
-            </div>
+            {coverImage ? (
+              <div className="space-y-3">
+                <div className="relative aspect-[16/9] rounded-xl overflow-hidden bg-gray-100">
+                  <img src={coverImage} alt="" className="w-full h-full object-cover" />
+                  <button
+                    onClick={() => setCoverImage("")}
+                    className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center"
+                  >
+                    ×
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <ImageUploader
+                onUploadComplete={(url) => setCoverImage(url)}
+                compact
+              />
+            )}
           </div>
 
           <div className="mb-8">
@@ -80,6 +95,11 @@ export function ArticleWizard() {
             </label>
             <select 
               multiple
+              value={selectedCategories}
+              onChange={(e) => {
+                const options = Array.from(e.target.selectedOptions).map((o) => o.value);
+                setSelectedCategories(options);
+              }}
               className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:border-blue-500 outline-none min-h-[150px]"
             >
               {categories.map((cat) => (
@@ -111,7 +131,7 @@ export function ArticleWizard() {
                 className="w-5 h-5 rounded border-gray-300"
               />
               <label htmlFor="premium" className="text-sm font-medium text-gray-700">
-                Premium Article (Pay to Read) — Premium articles are locked — readers pay via MTN MoMo then sign up at writer.umunsi.com to read
+                Premium Article (Pay to Read) — Premium articles are locked — readers pay via MTN MoMo then sign up at writer.umunsi.com to read.
               </label>
             </div>
 
@@ -130,14 +150,14 @@ export function ArticleWizard() {
                   type="text"
                   value={sponsorName}
                   onChange={(e) => setSponsorName(e.target.value)}
-                  placeholder="Sponsor name"
+                  placeholder="Sponsored By name"
                   className="flex-1 px-3 py-2 rounded-lg border border-gray-300 text-sm"
                 />
                 <input
                   type="text"
                   value={sponsorUrl}
                   onChange={(e) => setSponsorUrl(e.target.value)}
-                  placeholder="Sponsor URL"
+                  placeholder="Partner URL"
                   className="flex-1 px-3 py-2 rounded-lg border border-gray-300 text-sm"
                 />
               </div>
