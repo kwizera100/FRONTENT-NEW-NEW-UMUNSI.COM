@@ -86,7 +86,7 @@ export default function AdminLayout({
       <aside
         className={cn(
           "fixed lg:sticky top-0 left-0 z-50 h-screen w-64 bg-ink-900 text-white flex flex-col transition-transform duration-300",
-          sidebarOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          sidebarOpen ? "translate-x-0" : "-translate-x-full"
         )}
       >
         {/* Logo */}
@@ -157,7 +157,7 @@ export default function AdminLayout({
       {/* Overlay */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 bg-black/50 z-40 lg:hidden"
+          className="fixed inset-0 bg-black/50 z-40"
           onClick={() => setSidebarOpen(false)}
         />
       )}

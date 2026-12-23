@@ -152,7 +152,7 @@ export default function AdminDashboardPage() {
           </div>
         )}
 
-        <div className="bg-white rounded-2xl border border-ink-100 overflow-hidden">
+        <div className="bg-transparent border-b border-ink-100 overflow-hidden">
           <div className="flex items-center justify-between p-5 border-b border-ink-100">
             <h3 className="font-bold text-ink-900">Inkuru zawe za vuba</h3>
             <Link href="/admin/posts" className="text-sm font-bold text-brand-600 hover:text-brand-700">
@@ -266,7 +266,7 @@ export default function AdminDashboardPage() {
         {statItems.map((stat) => (
           <div
             key={stat.label}
-            className="bg-white rounded-2xl p-5 lg:p-6 border border-ink-100 shadow-sm hover:shadow-md transition-shadow"
+            className="bg-transparent p-5 lg:p-6"
           >
             <div className="flex items-center justify-between mb-3">
               <div className={`w-11 h-11 rounded-xl ${stat.color} flex items-center justify-center text-white`}>
@@ -331,7 +331,7 @@ export default function AdminDashboardPage() {
         </div>
 
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-ink-100 p-6 shadow-sm">
+          <div className="bg-transparent p-6">
             <div className="flex items-center gap-2 mb-3">
               <Eye className="w-5 h-5 text-purple-500" />
               <span className="font-bold text-ink-900">Inkuru z&apos;icyamamare</span>
