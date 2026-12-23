@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import { PostEditor } from './PostEditor';
 import '@/app/admin/posts/new/hide-sidebar.css';
-import { Image as ImageIcon, X, Menu, LayoutDashboard, FileText, PenSquare, FolderTree, Users, MessageCircle, Coins, Crown, CreditCard, Settings } from 'lucide-react';
+import { Image as ImageIcon, X, Menu, LayoutDashboard, FileText, PenSquare, FolderTree, Users, MessageCircle, Coins, Crown, CreditCard, Settings, ChevronDown } from 'lucide-react';
 
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -62,6 +62,21 @@ export function ArticleWizard() {
     }
   };
 
+  const handlePublish = () => {
+    // Trigger the publish button click in PostEditor
+    const publishButtons = document.querySelectorAll('button');
+    for (const btn of Array.from(publishButtons)) {
+      if (btn.textContent?.includes('Publish') || btn.textContent?.includes('Last Publish')) {
+        (btn as HTMLButtonElement).click();
+        return;
+      }
+    }
+  };
+
+  const scrollDown = () => {
+    window.scrollBy({ top: 300, behavior: 'smooth' });
+  };
+
   return (
     <div className='min-h-screen bg-white relative'>
       <header className='border-b border-gray-100 px-4 sm:px-6 lg:px-8 py-4'>
@@ -75,6 +90,12 @@ export function ArticleWizard() {
           <div className='text-sm font-medium text-gray-500'>
             Step {step} of 2 - {step === 1 ? 'Write' : 'Last Publish'}
           </div>
+          <button
+            onClick={scrollDown}
+            className='p-2 hover:bg-gray-100 rounded-lg transition-colors'
+          >
+            <ChevronDown className='w-6 h-6 text-gray-700' />
+          </button>
         </div>
       </header>
 
@@ -85,6 +106,15 @@ export function ArticleWizard() {
             onClick={() => setMenuOpen(false)}
           />
           <div className='fixed top-16 left-4 z-50 bg-white rounded-xl shadow-2xl p-4 w-72 border border-gray-200'>
+            <div className='flex items-center justify-between mb-4'>
+              <h3 className='text-sm font-bold text-gray-900'>Navigation</h3>
+              <button
+                onClick={() => setMenuOpen(false)}
+                className='p-1 hover:bg-gray-100 rounded-lg transition-colors'
+              >
+                <X className='w-4 h-4 text-gray-500' />
+              </button>
+            </div>
             <nav className='space-y-1'>
               {navItems.map((item) => {
                 const Icon = item.icon;
@@ -274,7 +304,11 @@ export function ArticleWizard() {
             >
               ← Edit text
             </button>
-            <button className='px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors'>
+            <button 
+              onClick={handlePublish}
+              type='button'
+              className='px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl transition-colors cursor-pointer'
+            >
               Last Publish
             </button>
           </div>
