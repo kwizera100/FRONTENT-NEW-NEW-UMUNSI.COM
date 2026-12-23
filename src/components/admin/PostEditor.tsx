@@ -816,7 +816,7 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
               onInput={() => setContent(editorRef.current?.innerHTML || "")}
               onPaste={handlePaste}
               onBlur={saveSelection}
-              className="w-full min-h-[300px] p-3 rounded-xl border border-ink-200 bg-white text-ink-800 prose prose-base sm:prose-lg max-w-none focus:border-brand-500 outline-none
+              className="w-full min-h-[300px] p-3 text-ink-800 prose prose-base sm:prose-lg max-w-none focus:border-brand-500 outline-none
                 [&_p]:text-base [&_p]:leading-relaxed [&_p]:mb-4
                 [&_img]:rounded-xl [&_img]:max-w-full [&_img]:w-full [&_img]:h-auto [&_img]:my-4 [&_img]:block
                 [&_figure]:my-6 [&_figure]:mx-auto
