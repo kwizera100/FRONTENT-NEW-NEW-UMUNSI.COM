@@ -1,7 +1,8 @@
 "use client";
 
-import { ArticleWizard } from "@/components/admin/ArticleWizard";
+import { PostEditor } from "@/components/admin/PostEditor";
+import "./hide-sidebar.css";
 
 export default function NewPostPage() {
-  return <ArticleWizard />;
+  return <PostEditor mode="create" />;
 }

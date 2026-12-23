@@ -704,6 +704,16 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
               Save Draft
             </button>
           )}
+          {canRelease && (
+            <button
+              onClick={() => handleSave(true)}
+              disabled={saving}
+              className="flex-1 sm:flex-initial px-5 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50 text-sm shadow-sm"
+            >
+              {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Eye className="w-4 h-4" />}
+              Publish Now
+            </button>
+          )}
         </div>
       </div>
 
