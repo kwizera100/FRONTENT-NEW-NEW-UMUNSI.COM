@@ -30,6 +30,10 @@ const IN_CONTENT_ADS: Array<{ afterParagraph: number; slot: string }> = [
 
 const END_AD_SLOT = "1008591184";
 
+// Adsterra Native Banner, shown after the third paragraph.
+const NATIVE_AD_KEY = "533b579a4ffcc3c134a9961c1a434570";
+const NATIVE_AD_AFTER_PARAGRAPH = 3;
+
 
 const IMAGE_EXTENSIONS = /\.(jpg|jpeg|png|gif|webp|svg)(\?[^\s<>]*)?$/i;
 
@@ -110,6 +114,16 @@ function showAdsense(adConfig?: string | null): boolean {
   }
 }
 
+function showAdsterra(adConfig?: string | null): boolean {
+  if (!adConfig) return true;
+  try {
+    const parsed = typeof adConfig === "string" ? JSON.parse(adConfig) : adConfig;
+    return parsed?.showAdsterra !== false;
+  } catch {
+    return true;
+  }
+}
+
 export function ArticleContent({ html, isPremium, adConfig, postId }: ArticleContentProps) {
   const normalizedHtml = formatArticleHtml(preprocessArticleHtml(html));
   const containerRef = useRef<HTMLDivElement>(null);
@@ -181,6 +195,35 @@ export function ArticleContent({ html, isPremium, adConfig, postId }: ArticleCon
       );
       return () => timers.forEach((t) => window.clearTimeout(t));
     }
+  }, [html, isPremium, adConfig]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    if (isPremium || isSubscribedUser() || !showAdsterra(adConfig)) return;
+
+    container.querySelectorAll("[data-umunsi-native-ad]").forEach((el) => el.remove());
+    const paragraphs = container.querySelectorAll("p");
+    if (paragraphs.length < NATIVE_AD_AFTER_PARAGRAPH) return;
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "my-4 sm:my-5";
+    wrapper.setAttribute("data-umunsi-native-ad", "1");
+
+    const script = document.createElement("script");
+    script.async = true;
+    script.setAttribute("fetchpriority", "high");
+    script.setAttribute("data-cfasync", "false");
+    script.src = `https://bauval.org/21/${NATIVE_AD_KEY}`;
+
+    const slot = document.createElement("div");
+    slot.id = `container-${NATIVE_AD_KEY}`;
+
+    wrapper.appendChild(script);
+    wrapper.appendChild(slot);
+    paragraphs[NATIVE_AD_AFTER_PARAGRAPH - 1].insertAdjacentElement("afterend", wrapper);
+
+    return () => wrapper.remove();
   }, [html, isPremium, adConfig]);
 
   return (
