@@ -116,7 +116,7 @@ function InkuruNBCNews({ posts, color }: { posts: any[]; color: string }) {
                     fill
                     sizes="(max-width: 1024px) 100vw, 25vw"
                     priority
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   />
                 </div>
                 <h2 className="text-lg lg:text-xl font-black text-gray-900 group-hover:text-[#e5b60d] transition-colors leading-tight line-clamp-3 font-display">
@@ -140,7 +140,7 @@ function InkuruNBCNews({ posts, color }: { posts: any[]; color: string }) {
                     fill
                     sizes="(max-width: 1024px) 100vw, 50vw"
                     priority
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute top-4 left-4">
                     <span
@@ -177,7 +177,7 @@ function InkuruNBCNews({ posts, color }: { posts: any[]; color: string }) {
                         alt={post.title}
                         fill
                         sizes="80px"
-                        className="object-cover group-hover:scale-110 transition-transform duration-500"
+                        className="object-cover object-top group-hover:scale-110 transition-transform duration-500"
                       />
                     </div>
                     <div className="flex-1 min-w-0">

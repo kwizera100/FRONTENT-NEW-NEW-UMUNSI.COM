@@ -51,7 +51,7 @@ export function EntertainmentSection({ entertainment, amatangazo }: Entertainmen
                   fill
                   sizes="(max-width: 1024px) 100vw, 66vw"
                   priority
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
               <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-gray-900 leading-tight group-hover:text-[#e5b60d] transition-colors line-clamp-2 font-display mt-4">
@@ -73,7 +73,7 @@ export function EntertainmentSection({ entertainment, amatangazo }: Entertainmen
                       alt={post.title}
                       fill
                       sizes="80px"
-                      className="object-cover group-hover:scale-110 transition-transform duration-500"
+                      className="object-cover object-top group-hover:scale-110 transition-transform duration-500"
                     />
                   </div>
                   <div className="flex-1 min-w-0">
@@ -100,7 +100,7 @@ export function EntertainmentSection({ entertainment, amatangazo }: Entertainmen
                     alt={secondary.title}
                     fill
                     sizes="(max-width: 1024px) 100vw, 33vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
                   />
                 </div>
                 <h4 className="text-base lg:text-lg font-black text-gray-900 leading-snug group-hover:text-[#e5b60d] transition-colors line-clamp-2 font-display mt-3">
@@ -141,7 +141,7 @@ export function EntertainmentSection({ entertainment, amatangazo }: Entertainmen
                         alt={post.title}
                         fill
                         sizes="64px"
-                        className="object-cover group-hover:scale-110 transition-transform duration-500"
+                        className="object-cover object-top group-hover:scale-110 transition-transform duration-500"
                       />
                     </div>
                     <h4 className="flex-1 min-w-0 font-bold text-sm text-gray-900 group-hover:text-[#e5b60d] transition-colors leading-snug line-clamp-2 font-display">

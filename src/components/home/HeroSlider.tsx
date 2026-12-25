@@ -48,7 +48,7 @@ export function HeroSlider({ posts }: { posts: Post[] }) {
                   <img
                     src={post.coverImage}
                     alt={post.title}
-                    className="object-cover w-full h-full"
+                    className="object-cover object-top w-full h-full"
                     loading={posts.indexOf(post) === 0 ? "eager" : "lazy"}
                   />
                   {/* Gradient overlay */}

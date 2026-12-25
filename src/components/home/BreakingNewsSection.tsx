@@ -30,7 +30,7 @@ export function BreakingNewsSection({ posts }: BreakingNewsSectionProps) {
                 <img
                   src={main.coverImage}
                   alt={main.title}
-                  className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-700"
+                  className="object-cover object-top w-full h-full group-hover:scale-105 transition-transform duration-700"
                   loading="lazy"
                 />
                 <div className="absolute top-4 left-4">
@@ -68,7 +68,7 @@ export function BreakingNewsSection({ posts }: BreakingNewsSectionProps) {
                   <img
                     src={post.coverImage}
                     alt={post.title}
-                    className="object-cover w-full h-full group-hover:scale-110 transition-transform duration-500"
+                    className="object-cover object-top w-full h-full group-hover:scale-110 transition-transform duration-500"
                     loading="lazy"
                   />
                 </div>

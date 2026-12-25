@@ -24,7 +24,7 @@ export function ArticleCard({ post, variant = "default", priority = false }: Art
             fill
             sizes="150px"
             priority={priority}
-            className="object-cover group-hover:scale-110 transition-transform duration-500"
+            className="object-cover object-top group-hover:scale-110 transition-transform duration-500"
           />
         </div>
         <div className="flex-1 min-w-0">
@@ -60,7 +60,7 @@ export function ArticleCard({ post, variant = "default", priority = false }: Art
             alt={post.title}
             fill
             sizes="64px"
-            className="object-cover group-hover:scale-110 transition-transform duration-500"
+            className="object-cover object-top group-hover:scale-110 transition-transform duration-500"
           />
         </div>
         <div className="flex-1 min-w-0">
@@ -83,7 +83,7 @@ export function ArticleCard({ post, variant = "default", priority = false }: Art
             fill
             sizes="(max-width: 768px) 100vw, 50vw"
             priority={priority}
-            className="object-cover group-hover:scale-105 transition-transform duration-700"
+            className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
           />
           <div className="absolute top-4 left-4">
             <span
@@ -118,7 +118,7 @@ export function ArticleCard({ post, variant = "default", priority = false }: Art
           fill
           sizes="(max-width: 768px) 100vw, 33vw"
           priority={priority}
-          className="object-cover group-hover:scale-105 transition-transform duration-700"
+          className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
         />
         <div className="absolute top-3 left-3">
           <span

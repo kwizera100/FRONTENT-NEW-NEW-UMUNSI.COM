@@ -158,7 +158,7 @@ export default async function ArticlePage({ params, searchParams }: Props) {
 
       <div className="relative bg-gray-900">
         <div className="absolute inset-0 overflow-hidden">
-          <SmartImage src={coverImage} alt={post.title} fill priority sizes="100vw" className="object-cover opacity-40" />
+          <SmartImage src={coverImage} alt={post.title} fill priority sizes="100vw" className="object-cover object-top opacity-40" />
           <div className="absolute inset-0 bg-gradient-to-t from-gray-900 via-gray-900/80 to-gray-900/40" />
         </div>
         <div className="relative px-4 sm:px-6 lg:px-8 py-10 sm:py-16 lg:py-24">
@@ -214,7 +214,7 @@ export default async function ArticlePage({ params, searchParams }: Props) {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-14">
             <div className="lg:col-span-2">
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl sm:rounded-2xl mb-6 sm:mb-8">
-                <SmartImage src={coverImage} alt={post.title} fill sizes="(max-width: 1024px) 100vw, 66vw" className="object-cover" />
+                <SmartImage src={coverImage} alt={post.title} fill sizes="(max-width: 1024px) 100vw, 66vw" className="object-cover object-top" />
               </div>
 
               <ShareBar title={post.title} slug={post.slug} />

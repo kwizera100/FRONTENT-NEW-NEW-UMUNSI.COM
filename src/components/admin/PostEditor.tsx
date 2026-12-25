@@ -893,7 +893,7 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
               <div className="space-y-3">
                 <div className="relative aspect-[16/9] rounded-xl overflow-hidden bg-ink-100">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={coverImage} alt="" className="w-full h-full object-cover" />
+                  <img src={coverImage} alt="" className="w-full h-full object-cover object-top" />
                   <button
                     onClick={() => setCoverImage("")}
                     className="absolute top-2 right-2 w-8 h-8 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition-colors"

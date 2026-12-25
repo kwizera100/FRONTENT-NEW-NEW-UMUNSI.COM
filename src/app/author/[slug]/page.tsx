@@ -306,7 +306,7 @@ export default async function AuthorPage({ params }: Props) {
                           alt={post.title}
                           fill
                           sizes="(max-width: 640px) 112px, 176px"
-                          className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                         />
                       </div>
                       <div className="flex-1 min-w-0">

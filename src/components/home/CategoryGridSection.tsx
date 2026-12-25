@@ -57,7 +57,7 @@ export function CategoryGridSection({ title, slug, color, posts }: CategoryGridS
                   alt={main.title}
                   fill
                   sizes="(max-width: 1024px) 100vw, 40vw"
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
                 />
                 <div className="absolute top-4 left-4">
                   <span
@@ -93,7 +93,7 @@ export function CategoryGridSection({ title, slug, color, posts }: CategoryGridS
                     alt={post.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 30vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
                   />
                   <div className="absolute top-3 left-3">
                     <span
@@ -154,7 +154,7 @@ function NBCWorldSection({ title, slug, color, posts }: { title: string; slug: s
                   fill
                   sizes="(max-width: 1024px) 100vw, 66vw"
                   priority
-                  className="object-cover group-hover:scale-105 transition-transform duration-700"
+                  className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
                 />
               </div>
               <h3 className="text-xl sm:text-2xl lg:text-3xl font-black text-gray-900 leading-tight group-hover:text-[#e5b60d] transition-colors line-clamp-2 font-display mt-4">
@@ -173,7 +173,7 @@ function NBCWorldSection({ title, slug, color, posts }: { title: string; slug: s
                     alt={secondary.title}
                     fill
                     sizes="(max-width: 1024px) 100vw, 33vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
+                    className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
                   />
                 </div>
                 <h4 className="text-base lg:text-lg font-black text-gray-900 leading-snug group-hover:text-[#e5b60d] transition-colors line-clamp-3 font-display mt-3">
@@ -194,7 +194,7 @@ function NBCWorldSection({ title, slug, color, posts }: { title: string; slug: s
                     alt={post.title}
                     fill
                     sizes="80px"
-                    className="object-cover group-hover:scale-110 transition-transform duration-500"
+                    className="object-cover object-top group-hover:scale-110 transition-transform duration-500"
                   />
                 </div>
                 <h4 className="flex-1 min-w-0 font-bold text-sm text-gray-900 group-hover:text-[#e5b60d] transition-colors leading-snug line-clamp-2 font-display">
@@ -216,7 +216,7 @@ function NBCWorldSection({ title, slug, color, posts }: { title: string; slug: s
                     alt={post.title}
                     fill
                     sizes="(max-width: 768px) 100vw, 20vw"
-                    className="object-cover group-hover:scale-110 transition-transform duration-500"
+                    className="object-cover object-top group-hover:scale-110 transition-transform duration-500"
                   />
                 </div>
                 <h4 className="font-bold text-sm lg:text-base text-gray-900 group-hover:text-[#e5b60d] transition-colors line-clamp-2 font-display">
@@ -265,7 +265,7 @@ function InkuruNBCNewsHome({ title, slug, color, posts }: { title: string; slug:
                 fill
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 priority
-                className="object-cover group-hover:scale-105 transition-transform duration-700"
+                className="object-cover object-top group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute top-4 left-4">
                 <span
@@ -300,7 +300,7 @@ function InkuruNBCNewsHome({ title, slug, color, posts }: { title: string; slug:
                     alt={post.title}
                     fill
                     sizes="96px"
-                    className="object-cover group-hover:scale-110 transition-transform duration-500"
+                    className="object-cover object-top group-hover:scale-110 transition-transform duration-500"
                   />
                 </div>
                 <div className="flex-1 min-w-0">

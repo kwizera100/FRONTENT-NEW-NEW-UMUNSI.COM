@@ -49,7 +49,7 @@ export function HeroFeaturedSection({ featured, popular }: HeroFeaturedSectionPr
           alt={post.title}
           fill
           sizes="25vw"
-          className="object-cover group-hover:scale-105 transition-transform duration-500"
+          className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
         />
       </div>
       <h4 className={`font-bold text-gray-900 group-hover:text-[#e5b60d] transition-colors leading-snug line-clamp-2 font-display ${titleClass}`}>
@@ -111,7 +111,7 @@ export function HeroFeaturedSection({ featured, popular }: HeroFeaturedSectionPr
                     alt={post.title}
                     fill
                     sizes="64px"
-                    className="object-cover group-hover:scale-110 transition-transform duration-500"
+                    className="object-cover object-top group-hover:scale-110 transition-transform duration-500"
                   />
                 </div>
                 <h4 className="flex-1 min-w-0 font-bold text-xs sm:text-sm text-gray-900 group-hover:text-[#e5b60d] transition-colors leading-snug line-clamp-2 font-display">
@@ -139,7 +139,7 @@ export function HeroFeaturedSection({ featured, popular }: HeroFeaturedSectionPr
                       alt={post.title}
                       fill
                       sizes="(max-width: 768px) 100vw, 20vw"
-                      className="object-cover group-hover:scale-110 transition-transform duration-500"
+                      className="object-cover object-top group-hover:scale-110 transition-transform duration-500"
                     />
                   </div>
                   <h3 className="font-bold text-sm lg:text-base text-gray-900 group-hover:text-[#e5b60d] transition-colors line-clamp-2 font-display">
