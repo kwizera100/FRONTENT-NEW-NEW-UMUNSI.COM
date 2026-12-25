@@ -112,24 +112,19 @@ export function ArticleWizard() {
           {step === 2 && (
             <h1 className='text-2xl font-bold text-gray-900 mb-8'>Almost done</h1>
           )}
-          <PostEditor mode='create' />
-          {step === 2 && (
-            <div className='mt-6'>
-              <button
-                onClick={() => setStep(1)}
-                className='px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition-colors'
-              >
-                ← Edit text
-              </button>
-            </div>
-          )}
+          <PostEditor
+            mode='create'
+            publishLabel='Last Publish'
+            onBack={() => { setStep(1); window.scrollTo({ top: 0 }); }}
+            onSave={() => { window.location.href = '/admin/posts'; }}
+          />
         </div>
       </div>
 
       {step === 1 && (
         <div className='fixed bottom-6 right-6 z-30'>
           <button
-            onClick={() => setStep(2)}
+            onClick={() => { setStep(2); window.scrollTo({ top: 0 }); }}
             className='px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg transition-colors'
           >
             Next →

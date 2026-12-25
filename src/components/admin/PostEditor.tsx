@@ -88,9 +88,11 @@ interface PostEditorProps {
     authorName?: string;
   };
   onSave?: () => void;
+  onBack?: () => void;
+  publishLabel?: string;
 }
 
-export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProps) {
+export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishLabel }: PostEditorProps) {
   const router = useRouter();
   const [userRole, setUserRole] = useState<string>("ADMIN");
   const [canPublish, setCanPublish] = useState<boolean>(false);
@@ -1184,6 +1186,47 @@ export function PostEditor({ mode, postId, initialPost, onSave }: PostEditorProp
                   </button>
                 </span>
               ))}
+            </div>
+          </div>
+
+          <div className="p-5 space-y-4 wizard-publish-bar">
+            {saveError && (
+              <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-semibold">
+                {saveError}
+              </div>
+            )}
+            <div className="flex flex-wrap items-center gap-3">
+              {onBack && (
+                <button
+                  type="button"
+                  onClick={onBack}
+                  className="px-6 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition-colors"
+                >
+                  ← Edit text
+                </button>
+              )}
+              {(!canRelease || mode === "edit") && !(isRestrictedAuthor && mode === "edit") && (
+                <button
+                  type="button"
+                  onClick={() => handleSave(false)}
+                  disabled={saving}
+                  className="px-6 py-3 bg-white border border-gray-200 hover:bg-gray-50 text-gray-800 font-bold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
+                >
+                  {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                  Save Draft
+                </button>
+              )}
+              {canRelease && (
+                <button
+                  type="button"
+                  onClick={() => handleSave(true)}
+                  disabled={saving}
+                  className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                >
+                  {saving && <Loader2 className="w-4 h-4 animate-spin" />}
+                  {publishLabel || "Publish Now"}
+                </button>
+              )}
             </div>
           </div>
         </div>
