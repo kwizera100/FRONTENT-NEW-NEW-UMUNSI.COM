@@ -1,17 +1,29 @@
-/* Hide right sidebar on desktop and make content full-width */
-@media (min-width: 1024px) {
-  .hide-right-sidebar .grid > div:nth-child(2) {
-    display: none !important;
-  }
-  .hide-right-sidebar .grid > div:nth-child(1) {
-    grid-column: span 2 !important;
-    max-width: 100% !important;
-  }
+/* Step 1: hide PostEditor metadata sidebar, writing area full-width */
+.wizard-step-1 .space-y-6 > .grid > div:nth-child(2) {
+  display: none !important;
+}
+.wizard-step-1 .space-y-6 > .grid > div:nth-child(1) {
+  grid-column: 1 / -1 !important;
+  max-width: 100% !important;
 }
 
-/* Ensure title text is not truncated */
-.hide-right-sidebar input[type='text'],
-.hide-right-sidebar textarea {
+/* Step 2: hide PostEditor writing column + its own page header,
+   show the real metadata sidebar (categories, cover image, featured,
+   premium, ad settings, payment, authors, tags, publish buttons) full width */
+.wizard-step-2 .space-y-6 > div:not(.grid) {
+  display: none !important;
+}
+.wizard-step-2 .space-y-6 > .grid > div:nth-child(1) {
+  display: none !important;
+}
+.wizard-step-2 .space-y-6 > .grid > div:nth-child(2) {
+  grid-column: 1 / -1 !important;
+  max-width: 100% !important;
+}
+
+/* Keep title/text fields untruncated */
+.wizard-step-1 input[type='text'],
+.wizard-step-1 textarea {
   white-space: normal !important;
   overflow: visible !important;
   text-overflow: clip !important;
