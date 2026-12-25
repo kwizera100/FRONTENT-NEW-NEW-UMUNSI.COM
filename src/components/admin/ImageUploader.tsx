@@ -10,12 +10,13 @@ interface ImageUploaderProps {
   onClose?: () => void;
   showUrlOption?: boolean;
   compact?: boolean;
+  dashed?: boolean;
   multiple?: boolean;
   /** Allow video files in addition to images (default true). */
   allowVideo?: boolean;
 }
 
-export function ImageUploader({ onUploadComplete, onUploadMultiple, onClose, showUrlOption = true, compact = false, multiple = false, allowVideo = true }: ImageUploaderProps) {
+export function ImageUploader({ onUploadComplete, onUploadMultiple, onClose, showUrlOption = true, compact = false, dashed = false, multiple = false, allowVideo = true }: ImageUploaderProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -86,6 +87,46 @@ export function ImageUploader({ onUploadComplete, onUploadMultiple, onClose, sho
       setUrlInput("");
     }
   };
+
+  if (dashed) {
+    return (
+      <div className="space-y-2">
+        <div
+          onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+          onDragLeave={() => setDragOver(false)}
+          onDrop={handleDrop}
+          className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors ${dragOver ? "border-blue-400 bg-blue-50" : "border-gray-300 hover:border-blue-400"}`}
+        >
+          {uploading ? (
+            <Loader2 className="w-12 h-12 text-gray-400 mx-auto mb-3 animate-spin" />
+          ) : (
+            <Upload className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+          )}
+          <p className="text-gray-500 mb-2">
+            {uploading ? `Uploading... ${progress}%` : "Upload from device or paste a URL"}
+          </p>
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+            className="inline-block px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm cursor-pointer transition-colors disabled:opacity-50"
+          >
+            Upload Image
+          </button>
+          <p className="text-xs text-gray-400 mt-2">Not required</p>
+        </div>
+        {error && <p className="text-xs text-red-600">{error}</p>}
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept={accept}
+          multiple={multiple}
+          className="hidden"
+          onChange={(e) => { handleFiles(e.target.files); e.target.value = ""; }}
+        />
+      </div>
+    );
+  }
 
   if (compact) {
     return (

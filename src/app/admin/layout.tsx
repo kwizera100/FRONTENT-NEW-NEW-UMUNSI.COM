@@ -97,6 +97,46 @@ export default function AdminLayout({
   return (
     <div className="min-h-screen bg-ink-50 flex">
       {/* Sidebar */}
+      {sidebarOpen && (
+        <div className="fixed top-16 left-3 z-50 bg-white rounded-xl shadow-2xl p-4 w-72 max-w-[calc(100vw-1.5rem)] border border-gray-200 flex flex-col max-h-[80vh]">
+          <div className="flex items-center justify-between mb-3 shrink-0">
+            <h3 className="text-sm font-bold text-gray-900">Navigation</h3>
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="p-1 hover:bg-gray-100 rounded-lg transition-colors"
+            >
+              <X className="w-4 h-4 text-gray-500" />
+            </button>
+          </div>
+          <nav className="space-y-1 overflow-y-auto flex-1 pr-1">
+            {visibleNavItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setSidebarOpen(false)}
+                className="flex items-center gap-3 px-4 py-3 hover:bg-gray-100 rounded-lg text-gray-700 font-medium transition-colors"
+              >
+                <item.icon className="w-5 h-5 text-gray-500 shrink-0" />
+                {item.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="mt-3 pt-3 border-t border-gray-200 shrink-0">
+            <button
+              onClick={() => {
+                localStorage.removeItem("umunsi_admin_auth");
+                localStorage.removeItem("umunsi_admin_token");
+                localStorage.removeItem("umunsi_admin_user");
+                router.push("/admin/login");
+              }}
+              className="w-full flex items-center gap-3 px-4 py-3 hover:bg-red-50 rounded-lg text-gray-700 font-medium transition-colors"
+            >
+              <LogOut className="w-5 h-5 text-gray-500 shrink-0" />
+              Logout
+            </button>
+          </div>
+        </div>
+      )}
 
 
       {/* Overlay */}

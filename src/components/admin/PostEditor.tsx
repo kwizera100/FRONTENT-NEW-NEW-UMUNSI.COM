@@ -917,32 +917,16 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
                   </button>
                 </div>
               </div>
-            ) : showCoverUploader ? (
+            ) : (
               <div className="space-y-3">
                 <ImageUploader
+                  dashed
+                  allowVideo={false}
                   onUploadComplete={(url) => {
                     setCoverImage(url);
                     setShowCoverUploader(false);
                   }}
-                  onClose={() => setShowCoverUploader(false)}
-                  compact
-                  allowVideo={false}
                 />
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors">
-                  <ImageIcon className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                  <p className="text-gray-500 mb-2">Upload from device or paste a URL</p>
-                  <button
-                    type="button"
-                    onClick={() => setShowCoverUploader(true)}
-                    className="inline-block px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm cursor-pointer transition-colors"
-                  >
-                    Upload Image
-                  </button>
-                  <p className="text-xs text-gray-400 mt-2">Not required</p>
-                </div>
                 <input
                   type="text"
                   value={coverImage}
