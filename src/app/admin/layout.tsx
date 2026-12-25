@@ -48,6 +48,20 @@ export default function AdminLayout({
   const router = useRouter();
 
   useEffect(() => {
+    // Ads must never run inside the dashboard. If the ad script is already
+    // loaded (arrived here from a public page without a full page load),
+    // reload once so the page comes back without it.
+    try {
+      if (!document.querySelector('script[src*="adsbygoogle"]')) {
+        sessionStorage.removeItem("umunsi_admin_noads_reload");
+      } else if (!sessionStorage.getItem("umunsi_admin_noads_reload")) {
+        sessionStorage.setItem("umunsi_admin_noads_reload", "1");
+        window.location.reload();
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
     const isAuthed = localStorage.getItem("umunsi_admin_auth") === "true";
     if (!isAuthed && pathname !== "/admin/login") {
       router.push("/admin/login");

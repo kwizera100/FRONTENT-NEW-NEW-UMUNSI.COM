@@ -21,6 +21,19 @@
   max-width: 100% !important;
 }
 
+/* Step 2: Cover Image first (as in the ArticlePaid layout), then the rest */
+.wizard-step-2 .space-y-6 > .grid > div:nth-child(2) {
+  display: flex !important;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.wizard-step-2 .space-y-6 > .grid > div:nth-child(2) > * {
+  margin-top: 0 !important;
+}
+.wizard-step-2 .space-y-6 > .grid > div:nth-child(2) > div:nth-child(2) {
+  order: -1;
+}
+
 /* Keep title/text fields untruncated */
 .wizard-step-1 input[type='text'],
 .wizard-step-1 textarea {

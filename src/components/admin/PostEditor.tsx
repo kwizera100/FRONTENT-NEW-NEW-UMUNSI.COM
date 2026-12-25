@@ -930,26 +930,28 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
                 />
               </div>
             ) : (
-              <div className="flex gap-2">
+              <div className="space-y-3">
+                <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-blue-400 transition-colors">
+                  <ImageIcon className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                  <p className="text-gray-500 mb-2">Upload from device or paste a URL</p>
+                  <button
+                    type="button"
+                    onClick={() => setShowCoverUploader(true)}
+                    className="inline-block px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-lg text-sm cursor-pointer transition-colors"
+                  >
+                    Upload Image
+                  </button>
+                  <p className="text-xs text-gray-400 mt-2">Not required</p>
+                </div>
                 <input
                   type="text"
                   value={coverImage}
                   onChange={(e) => setCoverImage(e.target.value)}
-                  placeholder="Image URL..."
-                  className="flex-1 px-4 py-2.5 rounded-xl border border-ink-200 focus:border-brand-500 outline-none text-sm"
+                  placeholder="Or paste an image URL..."
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-300 focus:border-blue-500 outline-none text-sm"
                 />
-                <button
-                  onClick={() => setShowCoverUploader(true)}
-                  className="px-4 py-2.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-xl text-sm flex items-center gap-2 transition-colors whitespace-nowrap"
-                >
-                  <ImageIcon className="w-4 h-4" />
-                  Upload
-                </button>
               </div>
             )}
-            <p className="text-xs text-ink-400 mt-2">
-              Upload from device or paste a URL. Not required.
-            </p>
           </div>
 
           <div className="p-5">
@@ -1195,7 +1197,7 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
                 {saveError}
               </div>
             )}
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               {onBack && (
                 <button
                   type="button"
