@@ -60,6 +60,12 @@ const IN_CONTENT_ADS: Array<{ afterParagraph: number; markup: string }> = [
 const END_AD_MARKUP =
   '<ins class="adsbygoogle" style="display:block" data-ad-client="' + AD_CLIENT + '" data-ad-slot="8471209198" data-ad-format="auto" data-full-width-responsive="true"></ins>';
 
+// Inline push right after each ins — fires the ad request while the page
+// is still parsing instead of waiting for React hydration (articlepaid's
+// exact pattern).
+const PUSH_SNIPPET =
+  "<script>(adsbygoogle = window.adsbygoogle || []).push({});</scr" + "ipt>";
+
 // Adsterra Native Banner, shown after the third paragraph.
 const NATIVE_AD_KEY = "533b579a4ffcc3c134a9961c1a434570";
 const NATIVE_AD_AFTER_PARAGRAPH = 3;
@@ -109,11 +115,11 @@ function injectAdsIntoHtml(html: string): string {
     pIndex += 1;
     if (queue.length && queue[0].afterParagraph === pIndex) {
       const ad = queue.shift()!;
-      return close + `<div data-umunsi-ad="1" style="display:block;text-align:center;margin:1.5rem 0;">${ad.markup}</div>`;
+      return close + `<div data-umunsi-ad="1" style="display:block;text-align:center;margin:1.5rem 0;">${ad.markup}${PUSH_SNIPPET}</div>`;
     }
     return close;
   });
-  out += `<div data-umunsi-ad="1" style="display:block;text-align:center;margin:1.5rem 0;">${END_AD_MARKUP}</div>`;
+  out += `<div data-umunsi-ad="1" style="display:block;text-align:center;margin:1.5rem 0;">${END_AD_MARKUP}${PUSH_SNIPPET}</div>`;
   return out;
 }
 
