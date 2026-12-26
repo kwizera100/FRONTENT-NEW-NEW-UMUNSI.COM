@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Copy, ExternalLink, Loader2, Lock, Music, Smartphone, Video } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Loader2, Lock, Music, Smartphone, Video } from "lucide-react";
 import { D2fError, d2fFetch, rwf, type D2fRelease } from "@/lib/d2f";
 
 interface Props {
@@ -271,6 +271,15 @@ export function MusicUnlock({ artist, release, serverTime }: Props) {
             <p className="mt-1">
               Receipt code: <span className="font-mono font-bold">{receipt}</span>. Keep it to open this on another phone.
             </p>
+          )}
+          {streamUrl && !ended && (
+            <a
+              href={`${streamUrl}&dl=1`}
+              download
+              className="mt-3 inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-green-700 transition-colors"
+            >
+              <Download className="w-4 h-4" /> Download {isVideo ? "video" : "song"} to your device
+            </a>
           )}
         </div>
       )}
