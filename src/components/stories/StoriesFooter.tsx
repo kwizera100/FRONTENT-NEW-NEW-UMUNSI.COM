@@ -22,7 +22,7 @@ export function StoriesFooter() {
         <div className="relative flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-emerald-600 flex items-center justify-center font-black text-xl shrink-0">M</div>
           <div>
-            <p className="font-black leading-tight">UW MICHOU</p>
+            <p className="font-black leading-tight">MICHOU</p>
             <p className="text-[10px] font-semibold tracking-[0.2em] text-emerald-400 uppercase">The Story Teller</p>
           </div>
         </div>
