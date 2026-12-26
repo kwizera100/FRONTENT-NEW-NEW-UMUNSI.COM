@@ -77,6 +77,9 @@ export default function ArtistLandingPage() {
               Start selling now <ArrowRight className="w-5 h-5" />
             </Link>
             <ArtistShare />
+            <Link href="/music" className="text-sm font-bold text-white/80 underline underline-offset-4 hover:text-white w-fit">
+              Browse songs on sale
+            </Link>
           </div>
           <p className="mt-3 text-xs text-blue-200/50">Free to join - no upfront cost</p>
         </div>

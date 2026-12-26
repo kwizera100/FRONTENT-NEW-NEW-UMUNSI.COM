@@ -9,6 +9,7 @@ import { EntertainmentSection } from "@/components/home/EntertainmentSection";
 import { CategoryGridSection } from "@/components/home/CategoryGridSection";
 import { HomepageViewTracker } from "@/components/article/HomepageViewTracker";
 import { ArtistBanner } from "@/components/music/ArtistBanner";
+import { MusicForSale } from "@/components/music/MusicForSale";
 
 // ISR: the homepage is served from the CDN cache and re-generated in the
 // background at most once a minute, instead of hitting the backend per visit.
@@ -96,6 +97,7 @@ export default async function HomePage() {
         <HeroFeaturedSection featured={featured} popular={popular} />
 
         <ArtistBanner />
+        <MusicForSale limit={8} />
 
         {allDisplayCategories.map((cat, i) => {
           const posts = categoryPostsWithImages[i];
