@@ -42,8 +42,9 @@ export default function WriterStoriesPage() {
   const [editingEp, setEditingEp] = useState<string | null>(null);
   const [epEdit, setEpEdit] = useState({ title: "", body: "", isFree: false });
   const [editingStory, setEditingStory] = useState(false);
-  const [storyEdit, setStoryEdit] = useState({ title: "", writer: "", place: "", description: "", priceRwf: "", coverImage: "", category: "URUKUNDO" });
+  const [storyEdit, setStoryEdit] = useState({ title: "", writer: "", place: "", description: "", priceRwf: "", coverImage: "", category: "URUKUNDO", storyType: "EPISODES" as "EPISODES" | "FULL" });
   const editCoverRef = useRef<HTMLInputElement>(null);
+  const editPanelRef = useRef<HTMLDivElement>(null);
   const [editCoverPct, setEditCoverPct] = useState<number | null>(null);
 
   const load = useCallback(async (t: string) => {
@@ -133,16 +134,34 @@ export default function WriterStoriesPage() {
       priceRwf: String(s.priceRwf || 0),
       coverImage: s.coverImage || "",
       category: s.category || "URUKUNDO",
+      storyType: (s.episodeCount || 1) > 1 ? "EPISODES" : "FULL",
     });
     loadEpisodes(token, s.id);
     loadBuyers(token, s.id);
+    setTimeout(() => editPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   };
 
   const saveStoryEdit = async () => {
     if (!selected) return;
     setBusy(true);
     try {
-      await updateStory(selected.id, { ...storyEdit, priceRwf: parseInt(storyEdit.priceRwf, 10) || 0 });
+      if (storyEdit.storyType === "FULL") {
+        const extra = episodes.filter((ep) => ep.position > 1);
+        if (extra.length > 0) {
+          if (!confirm(`Switch to Full story? Episodes 2–${episodes.length} will be deleted and only the first text will remain.`)) { setBusy(false); return; }
+          for (const ep of extra) {
+            await storiesFetch(`/writer/episodes/${ep.id}`, { method: "DELETE", token });
+          }
+          await loadEpisodes(token, selected.id);
+        }
+        const first = episodes.find((ep) => ep.position === 1);
+        if (first && first.title !== "Full story") {
+          await storiesFetch(`/writer/episodes/${first.id}`, { method: "PUT", token, body: { title: "Full story" } });
+        }
+      }
+      const { storyType, ...fields } = storyEdit;
+      await updateStory(selected.id, { ...fields, priceRwf: parseInt(storyEdit.priceRwf, 10) || 0 });
+      await load(token);
       setEditingStory(false);
     } finally { setBusy(false); }
   };
@@ -337,9 +356,25 @@ export default function WriterStoriesPage() {
           {/* Right: episodes + buyers of selected story */}
           <div className="space-y-6 h-fit">
             {editingStory && selected && (
-              <section className="rounded-2xl border-2 border-emerald-200 bg-white p-4">
+              <section ref={editPanelRef} className="rounded-2xl border-2 border-emerald-200 bg-white p-4 scroll-mt-4">
                 <h2 className="font-bold text-gray-900">Edit story — {selected.title}</h2>
                 <div className="mt-3 space-y-3">
+                  <div>
+                    <label className={labelClass}>Story type</label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button type="button" onClick={() => setStoryEdit({ ...storyEdit, storyType: "FULL" })} className={`px-3 py-2.5 rounded-xl border-2 text-sm font-bold transition-colors ${storyEdit.storyType === "FULL" ? "border-emerald-600 bg-emerald-50 text-emerald-700" : "border-gray-200 text-gray-500 hover:border-gray-300"}`}>
+                        Full story
+                        <span className="block text-[10px] font-semibold opacity-70">One piece — no episodes</span>
+                      </button>
+                      <button type="button" onClick={() => setStoryEdit({ ...storyEdit, storyType: "EPISODES" })} className={`px-3 py-2.5 rounded-xl border-2 text-sm font-bold transition-colors ${storyEdit.storyType === "EPISODES" ? "border-emerald-600 bg-emerald-50 text-emerald-700" : "border-gray-200 text-gray-500 hover:border-gray-300"}`}>
+                        Episodes
+                        <span className="block text-[10px] font-semibold opacity-70">Split into parts</span>
+                      </button>
+                    </div>
+                    {storyEdit.storyType === "FULL" && episodes.length > 1 && (
+                      <p className="mt-1 text-[11px] font-semibold text-amber-600">Saving will delete episodes 2–{episodes.length} and keep only the first text.</p>
+                    )}
+                  </div>
                   <div><label className={labelClass}>Title</label><input className={inputClass} value={storyEdit.title} onChange={(e) => setStoryEdit({ ...storyEdit, title: e.target.value })} /></div>
                   <div className="grid grid-cols-2 gap-3">
                     <div><label className={labelClass}>Writer</label><input className={inputClass} value={storyEdit.writer} onChange={(e) => setStoryEdit({ ...storyEdit, writer: e.target.value })} /></div>
