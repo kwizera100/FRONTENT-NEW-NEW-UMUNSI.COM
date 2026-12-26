@@ -13,6 +13,7 @@ import { AuthorAvatar } from "@/components/article/AuthorAvatar";
 import { SponsorBanner } from "@/components/article/SponsorBanner";
 import { ArticlePaywall } from "@/components/article/ArticlePaywall";
 import { CommentSection } from "@/components/article/CommentSection";
+import { ArtistBanner } from "@/components/music/ArtistBanner";
 import { formatDate, formatTimeAgo, normalizeMediaUrl } from "@/lib/utils";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -292,6 +293,8 @@ export default async function ArticlePage({ params, searchParams }: Props) {
           </div>
         </div>
       </article>
+
+      <ArtistBanner />
 
       {related.length > 0 && (
         <section className="py-10 lg:py-14 bg-gray-50/50">

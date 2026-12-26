@@ -9,6 +9,7 @@ import { SmartImage } from "@/components/home/SmartImage";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Clock } from "lucide-react";
+import { ArtistBanner } from "@/components/music/ArtistBanner";
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -216,6 +217,8 @@ function InkuruNBCNews({ posts, color }: { posts: any[]; color: string }) {
           )}
         </div>
       </section>
+
+      <ArtistBanner />
     </>
   );
 }
