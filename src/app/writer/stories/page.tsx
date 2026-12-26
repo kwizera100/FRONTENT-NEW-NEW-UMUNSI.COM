@@ -6,8 +6,6 @@ import {
   Banknote,
   BookOpen,
   Check,
-  Eye,
-  EyeOff,
   ImagePlus,
   Loader2,
   LogOut,
@@ -43,6 +41,10 @@ export default function WriterStoriesPage() {
   const [epForm, setEpForm] = useState({ title: "", body: "", isFree: false });
   const [editingEp, setEditingEp] = useState<string | null>(null);
   const [epEdit, setEpEdit] = useState({ title: "", body: "", isFree: false });
+  const [editingStory, setEditingStory] = useState(false);
+  const [storyEdit, setStoryEdit] = useState({ title: "", writer: "", place: "", description: "", priceRwf: "", coverImage: "", category: "URUKUNDO" });
+  const editCoverRef = useRef<HTMLInputElement>(null);
+  const [editCoverPct, setEditCoverPct] = useState<number | null>(null);
 
   const load = useCallback(async (t: string) => {
     const d = await storiesFetch<{ stories: Story[] }>("/writer", { token: t });
@@ -111,14 +113,46 @@ export default function WriterStoriesPage() {
     } catch (e) { fail(e); } finally { setBusy(false); }
   };
 
-  const updateStory = async (patch: Record<string, unknown>) => {
-    if (!selected) return;
+  const updateStory = async (storyId: string, patch: Record<string, unknown>) => {
     try {
-      const d = await storiesFetch<{ story: Story }>(`/writer/${selected.id}`, { method: "PUT", token, body: patch });
+      const d = await storiesFetch<{ story: Story }>(`/writer/${storyId}`, { method: "PUT", token, body: patch });
       setStories((s) => s.map((x) => (x.id === d.story.id ? { ...x, ...d.story } : x)));
-      setSelected(d.story);
+      if (selected?.id === d.story.id) setSelected(d.story);
       say("Saved");
     } catch (e) { fail(e); }
+  };
+
+  const openStoryEdit = (s: Story) => {
+    setSelected(s);
+    setEditingStory(true);
+    setStoryEdit({
+      title: s.title,
+      writer: s.writer || "",
+      place: s.place || "",
+      description: s.description || "",
+      priceRwf: String(s.priceRwf || 0),
+      coverImage: s.coverImage || "",
+      category: s.category || "URUKUNDO",
+    });
+    loadEpisodes(token, s.id);
+    loadBuyers(token, s.id);
+  };
+
+  const saveStoryEdit = async () => {
+    if (!selected) return;
+    setBusy(true);
+    try {
+      await updateStory(selected.id, { ...storyEdit, priceRwf: parseInt(storyEdit.priceRwf, 10) || 0 });
+      setEditingStory(false);
+    } finally { setBusy(false); }
+  };
+
+  const uploadEditCover = async (file: File) => {
+    setEditCoverPct(0);
+    try {
+      const res = await d2fUpload(file, "image", token, setEditCoverPct);
+      if (res.url) setStoryEdit((f) => ({ ...f, coverImage: res.url! }));
+    } catch (e) { fail(e); } finally { setEditCoverPct(null); }
   };
 
   const deleteStory = async (id: string) => {
@@ -271,10 +305,13 @@ export default function WriterStoriesPage() {
                       <p className="text-xs text-gray-500">{s.category} · {s.episodeCount} eps · {s.priceRwf ? rwf(s.priceRwf) : "Free"} · {s.unlocks || 0} readers paid · {rwf(s.gross || 0)}</p>
                       <p className="text-[11px] font-semibold">{s.published ? <span className="text-emerald-700">Published</span> : <span className="text-amber-600">Hidden</span>} · /stories/{s.slug}</p>
                     </div>
-                    <button title={s.published ? "Unpublish" : "Publish"} onClick={(e) => { e.stopPropagation(); updateStory({ published: !s.published }); if (selected?.id !== s.id) setSelected(s); }} className="p-2 rounded-lg text-gray-500 hover:bg-gray-100">
-                      {s.published ? <Eye className="w-4 h-4 text-emerald-600" /> : <EyeOff className="w-4 h-4" />}
-                    </button>
-                    <button title="Delete" onClick={(e) => { e.stopPropagation(); deleteStory(s.id); }} className="p-2 rounded-lg text-red-400 hover:bg-red-50"><Trash2 className="w-4 h-4" /></button>
+                    <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                      <button onClick={() => openStoryEdit(s)} className="px-2 py-1 rounded-lg text-[11px] font-black text-emerald-700 bg-emerald-50 hover:bg-emerald-100 uppercase tracking-wide">Edit</button>
+                      <button onClick={() => updateStory(s.id, { published: !s.published })} title={s.published ? "Hide from readers" : "Make visible"} className={`px-2 py-1 rounded-lg text-[11px] font-black uppercase tracking-wide ${s.published ? "text-amber-700 bg-amber-50 hover:bg-amber-100" : "text-emerald-700 bg-emerald-50 hover:bg-emerald-100"}`}>
+                        {s.published ? "Hide" : "Show"}
+                      </button>
+                      <button onClick={() => deleteStory(s.id)} className="px-2 py-1 rounded-lg text-[11px] font-black text-red-600 bg-red-50 hover:bg-red-100 uppercase tracking-wide">Delete</button>
+                    </div>
                   </div>
                 ))}
                 {stories.length === 0 && <p className="py-6 text-sm text-gray-400 text-center">No stories yet — publish your first one above.</p>}
@@ -284,6 +321,51 @@ export default function WriterStoriesPage() {
 
           {/* Right: episodes + buyers of selected story */}
           <div className="space-y-6 h-fit">
+            {editingStory && selected && (
+              <section className="rounded-2xl border-2 border-emerald-200 bg-white p-4">
+                <h2 className="font-bold text-gray-900">Edit story — {selected.title}</h2>
+                <div className="mt-3 space-y-3">
+                  <div><label className={labelClass}>Title</label><input className={inputClass} value={storyEdit.title} onChange={(e) => setStoryEdit({ ...storyEdit, title: e.target.value })} /></div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div><label className={labelClass}>Writer</label><input className={inputClass} value={storyEdit.writer} onChange={(e) => setStoryEdit({ ...storyEdit, writer: e.target.value })} /></div>
+                    <div><label className={labelClass}>Place</label><input className={inputClass} value={storyEdit.place} onChange={(e) => setStoryEdit({ ...storyEdit, place: e.target.value })} /></div>
+                  </div>
+                  <div><label className={labelClass}>Description</label><textarea className={inputClass} rows={2} value={storyEdit.description} onChange={(e) => setStoryEdit({ ...storyEdit, description: e.target.value })} /></div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className={labelClass}>Category</label>
+                      <select className={inputClass} value={storyEdit.category} onChange={(e) => setStoryEdit({ ...storyEdit, category: e.target.value })}>
+                        <option value="URUKUNDO">Urukundo (love)</option>
+                        <option value="UMURYANGO">Umuryango (family)</option>
+                        <option value="IZITEYE UBWOBA">Iziteye ubwoba (horror)</option>
+                        <option value="INKURU MPAMO">Inkuru mpamo (moral)</option>
+                      </select>
+                    </div>
+                    <div><label className={labelClass}>Unlock price (RWF) — 0 = free</label><input className={inputClass} type="number" min={0} value={storyEdit.priceRwf} onChange={(e) => setStoryEdit({ ...storyEdit, priceRwf: e.target.value })} /></div>
+                  </div>
+                  <div>
+                    <label className={labelClass}>Cover image</label>
+                    <div className="flex items-center gap-3">
+                      <button type="button" onClick={() => editCoverRef.current?.click()} className={secondaryButton}>
+                        {editCoverPct !== null ? <Loader2 className="w-4 h-4 animate-spin" /> : <ImagePlus className="w-4 h-4" />}
+                        {editCoverPct !== null ? `Uploading ${editCoverPct}%` : "Change cover"}
+                      </button>
+                      <input ref={editCoverRef} type="file" accept="image/*" className="hidden" onChange={(e) => e.target.files?.[0] && uploadEditCover(e.target.files[0])} />
+                      {storyEdit.coverImage && (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={storyEdit.coverImage} alt="cover" className="w-14 h-14 rounded-lg object-cover border" />
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex gap-2 pt-1">
+                    <button onClick={saveStoryEdit} disabled={busy || !storyEdit.title.trim()} className="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-2.5 text-sm">
+                      {busy ? "Saving…" : "Save changes"}
+                    </button>
+                    <button onClick={() => setEditingStory(false)} className="rounded-xl border border-gray-300 text-gray-600 font-semibold px-4 py-2.5 text-sm">Cancel</button>
+                  </div>
+                </div>
+              </section>
+            )}
             <section className="rounded-2xl border border-gray-200 bg-white p-4">
               <h2 className="font-bold text-gray-900">Episodes {selected ? `— ${selected.title}` : ""}</h2>
               {!selected ? (
