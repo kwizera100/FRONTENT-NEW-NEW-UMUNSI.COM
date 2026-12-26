@@ -68,31 +68,34 @@ function cleanResizableImages(html: string): string {
   );
 }
 
+function adInsMarkup(slot: string): string {
+  // Same markup articlepaid uses: a plain responsive unit written straight
+  // into the article HTML, so Google sees it at first paint.
+  return `<div data-umunsi-ad="1" style="display:block;text-align:center;margin:1.5rem 0;"><ins class="adsbygoogle" style="display:block;width:100%;" data-ad-client="${AD_CLIENT}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
+}
+
+function injectAdsIntoHtml(html: string): string {
+  // Write <ins> units directly into the article markup after paragraphs
+  // 2/4/6/8 and at the end — identical to how articlepaid renders them.
+  // Units present in the HTML fill on the library's initial pass; units
+  // injected later by DOM surgery are claimed but never requested.
+  const queue = [...IN_CONTENT_ADS];
+  let pIndex = 0;
+  let out = html.replace(/<\/p>/gi, (close) => {
+    pIndex += 1;
+    if (queue.length && queue[0].afterParagraph === pIndex) {
+      const ad = queue.shift()!;
+      return close + adInsMarkup(ad.slot);
+    }
+    return close;
+  });
+  out += adInsMarkup(END_AD_SLOT);
+  return out;
+}
+
 function preprocessArticleHtml(html: string): string {
   const decoded = decodeHtmlEntities(html);
   return cleanResizableImages(convertImageUrlsToHtml(decoded));
-}
-
-function createFallbackAd(slot: string): HTMLElement {
-  const wrapper = document.createElement("div");
-  wrapper.className = "my-4 sm:my-5";
-  wrapper.setAttribute("data-umunsi-ad", "1");
-  // Bare block — no border/background/label so the ad blends with the
-  // article instead of showing an empty slot when unfilled.
-  wrapper.style.cssText = "display: block; text-align: center;";
-
-  const adIns = document.createElement("ins");
-  adIns.className = "adsbygoogle";
-  // No fixed height on the ins — a rigid min-height makes AdSense return
-  // "unfilled" when its chosen creative doesn't fit that exact size.
-  adIns.style.cssText = "display:block; width:100%;";
-  adIns.setAttribute("data-ad-client", AD_CLIENT);
-  adIns.setAttribute("data-ad-slot", slot);
-  adIns.setAttribute("data-ad-format", "auto");
-  adIns.setAttribute("data-full-width-responsive", "true");
-
-  wrapper.appendChild(adIns);
-  return wrapper;
 }
 
 
@@ -125,7 +128,11 @@ function showAdsterra(adConfig?: string | null): boolean {
 }
 
 export function ArticleContent({ html, isPremium, adConfig, postId }: ArticleContentProps) {
+  // Only SSR-deterministic inputs gate the injected markup — subscription
+  // state lives in localStorage and is handled client-side in the effect.
+  const adsense = !isPremium && showAdsense(adConfig);
   const normalizedHtml = formatArticleHtml(preprocessArticleHtml(html));
+  const displayHtml = adsense ? injectAdsIntoHtml(normalizedHtml) : normalizedHtml;
   const containerRef = useRef<HTMLDivElement>(null);
   const [showTipModal, setShowTipModal] = useState(false);
 
@@ -145,56 +152,38 @@ export function ArticleContent({ html, isPremium, adConfig, postId }: ArticleCon
   }, [html]);
 
   useEffect(() => {
-    if (!containerRef.current) return;
+    const container = containerRef.current;
+    if (!container) return;
 
     // No ads for premium articles or paid subscribers
-    if (isPremium || isSubscribedUser()) return;
+    if (isPremium || isSubscribedUser() || !showAdsense(adConfig)) {
+      container.querySelectorAll("[data-umunsi-ad]").forEach((el) => el.remove());
+      return;
+    }
 
-    const adsense = showAdsense(adConfig);
-
-    const container = containerRef.current;
-    // Idempotent: drop ad wrappers injected by a previous effect run —
-    // React can also wipe DOM inserted into dangerouslySetInnerHTML on
-    // re-render, which left slots duplicated or gone entirely.
-    container.querySelectorAll("[data-umunsi-ad]").forEach((el) => el.remove());
-    const paragraphs = container.querySelectorAll("p");
-
-    if (adsense) {
-      IN_CONTENT_ADS.forEach(({ afterParagraph, slot }) => {
-        if (paragraphs.length > afterParagraph) {
-          const target = paragraphs[afterParagraph];
-          const adEl = createFallbackAd(slot);
-          target.insertAdjacentElement("afterend", adEl);
+    // The <ins> units are already in the HTML (injected into the markup like
+    // articlepaid does). Each push() fills one not-yet-processed unit.
+    const pushWaiting = () => {
+      container.querySelectorAll("ins.adsbygoogle").forEach((ins) => {
+        if (!ins.getAttribute("data-adsbygoogle-status") && !ins.getAttribute("data-ad-status")) {
+          pushAd();
         }
       });
-      const endAd = createFallbackAd(END_AD_SLOT);
-      container.appendChild(endAd);
+    };
+    pushWaiting();
 
-      // Push after layout settles — measuring width before the browser has
-      // laid out the new ins elements can make AdSense mark them unfilled.
-      requestAnimationFrame(() => {
-        IN_CONTENT_ADS.forEach(({ afterParagraph }) => {
-          if (paragraphs.length > afterParagraph) pushAd();
+    // Retry (library may finish loading after mount) + drop wrappers that
+    // came back unfilled so no empty gaps stay in the text.
+    const timers = [1500, 4000, 8000].map((ms) =>
+      window.setTimeout(() => {
+        container.querySelectorAll<HTMLElement>("[data-umunsi-ad]").forEach((wrapper) => {
+          const ins = wrapper.querySelector("ins.adsbygoogle");
+          if (!ins || ins.getAttribute("data-ad-status") === "unfilled") wrapper.remove();
         });
-        pushAd();
-      });
-
-      // Retry + cleanup: AdSense marks each processed ins with
-      // data-ad-status="filled" or "unfilled". Re-push slots still waiting
-      // (e.g. the library finished loading after the first push) and drop
-      // wrappers that came back unfilled so no empty gaps stay in the text.
-      const timers = [1500, 4000, 8000].map((ms) =>
-        window.setTimeout(() => {
-          container.querySelectorAll<HTMLElement>("[data-umunsi-ad]").forEach((wrapper) => {
-            const ins = wrapper.querySelector("ins.adsbygoogle");
-            const status = ins?.getAttribute("data-ad-status");
-            if (!ins || status === "unfilled") wrapper.remove();
-            else if (!status) pushAd();
-          });
-        }, ms)
-      );
-      return () => timers.forEach((t) => window.clearTimeout(t));
-    }
+        pushWaiting();
+      }, ms)
+    );
+    return () => timers.forEach((t) => window.clearTimeout(t));
   }, [html, isPremium, adConfig]);
 
   useEffect(() => {
@@ -251,9 +240,10 @@ export function ArticleContent({ html, isPremium, adConfig, postId }: ArticleCon
         [&_.umunsi-tip-title]:!text-base [&_.umunsi-tip-title]:!font-black [&_.umunsi-tip-title]:!text-gray-900
         [&_.umunsi-tip-sub]:text-xs [&_.umunsi-tip-sub]:text-gray-500
         [&_.umunsi-tip-btn]:bg-[#e5b60d] [&_.umunsi-tip-btn]:!text-white [&_.umunsi-tip-btn]:font-black [&_.umunsi-tip-btn]:text-sm [&_.umunsi-tip-btn]:rounded-xl [&_.umunsi-tip-btn]:px-5 [&_.umunsi-tip-btn]:py-2.5 [&_.umunsi-tip-btn]:cursor-pointer [&_.umunsi-tip-btn]:border-0 [&_.umunsi-tip-btn]:!no-underline [&_.umunsi-tip-btn]:hover:bg-[#c9a00c]"
-      dangerouslySetInnerHTML={{ __html: normalizedHtml }}
+      dangerouslySetInnerHTML={{ __html: displayHtml }}
     />
     {showTipModal && postId && <TipModal postId={postId} onClose={() => setShowTipModal(false)} />}
     </>
   );
 }
+
