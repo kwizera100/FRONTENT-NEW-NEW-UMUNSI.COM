@@ -20,6 +20,7 @@ export interface Story {
   published: boolean;
   episodeCount: number;
   freeCount?: number;
+  category?: string;
   episodes?: StoryEpisode[];
   unlocks?: number;
   gross?: number;

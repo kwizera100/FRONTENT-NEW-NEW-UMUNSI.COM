@@ -30,7 +30,7 @@ export default function AdminStoriesPage() {
   const [coverPct, setCoverPct] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [form, setForm] = useState({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", storyBody: "", firstFree: true, published: false });
+  const [form, setForm] = useState({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", storyBody: "", firstFree: true, category: "URUKUNDO", published: false });
   const [epForm, setEpForm] = useState({ title: "", body: "", isFree: false });
   const [editingEp, setEditingEp] = useState<string | null>(null);
   const [epEdit, setEpEdit] = useState({ title: "", body: "", isFree: false });
@@ -85,7 +85,7 @@ export default function AdminStoriesPage() {
       }
       const fresh = await storiesFetch<{ stories: Story[] }>("/admin", { token });
       setStories(fresh.stories || []);
-      setForm({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", storyBody: "", firstFree: true, published: false });
+      setForm({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", storyBody: "", firstFree: true, category: "URUKUNDO", published: false });
       setSelected(d.story);
       await loadEpisodes(token, d.story.id);
       say(`Story created: /stories/${d.story.slug}`);
@@ -174,6 +174,15 @@ export default function AdminStoriesPage() {
                 <div><label className={labelClass}>Writer</label><input className={inputClass} value={form.writer} onChange={(e) => setForm({ ...form, writer: e.target.value })} /></div>
                 <div><label className={labelClass}>Place</label><input className={inputClass} value={form.place} onChange={(e) => setForm({ ...form, place: e.target.value })} placeholder="Kigali, Rwanda" /></div>
               </div>
+              <div>
+                <label className={labelClass}>Category</label>
+                <select className={inputClass} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                  <option value="URUKUNDO">Urukundo (love & romance)</option>
+                  <option value="UMURYANGO">Umuryango (family)</option>
+                  <option value="IZITEYE UBWOBA">Iziteye ubwoba (horror)</option>
+                  <option value="INKURU MPAMO">Inkuru mpamo (moral tales)</option>
+                </select>
+              </div>
               <div><label className={labelClass}>Description</label><textarea className={inputClass} rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
               <div>
                 <label className={labelClass}>Story text — saved as Episode 1</label>
@@ -224,7 +233,7 @@ export default function AdminStoriesPage() {
                   )}
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-bold text-gray-900 truncate">{s.title}</p>
-                    <p className="text-xs text-gray-500">{s.episodeCount} eps · {s.priceRwf ? rwf(s.priceRwf) : "Free"} · {s.unlocks || 0} unlocks · {rwf(s.gross || 0)}</p>
+                    <p className="text-xs text-gray-500">{s.category} · {s.episodeCount} eps · {s.priceRwf ? rwf(s.priceRwf) : "Free"} · {s.unlocks || 0} unlocks · {rwf(s.gross || 0)}</p>
                     <p className="text-[11px] font-semibold">{s.published ? <span className="text-emerald-700">Published</span> : <span className="text-amber-600">Draft</span>} · /stories/{s.slug}</p>
                   </div>
                   <button
@@ -245,6 +254,21 @@ export default function AdminStoriesPage() {
         {/* Right: episodes of selected story */}
         <section className="rounded-2xl border border-gray-200 bg-white p-4 h-fit">
           <h2 className="font-bold text-gray-900">Episodes {selected ? `— ${selected.title}` : ""}</h2>
+          {selected && (
+            <div className="mt-2 flex items-center gap-2">
+              <span className="text-xs font-semibold text-gray-500">Category:</span>
+              <select
+                className="rounded-lg border border-gray-200 px-2 py-1 text-xs font-semibold"
+                value={selected.category || "URUKUNDO"}
+                onChange={(e) => updateStory({ category: e.target.value })}
+              >
+                <option value="URUKUNDO">Urukundo</option>
+                <option value="UMURYANGO">Umuryango</option>
+                <option value="IZITEYE UBWOBA">Iziteye ubwoba</option>
+                <option value="INKURU MPAMO">Inkuru mpamo</option>
+              </select>
+            </div>
+          )}
           {!selected ? (
             <p className="mt-3 text-sm text-gray-400">Select a story on the left to manage its episodes.</p>
           ) : (

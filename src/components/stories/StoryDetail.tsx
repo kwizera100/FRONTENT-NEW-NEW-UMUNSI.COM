@@ -6,6 +6,7 @@ import { ArrowLeft, BookOpen, Feather, ListVideo, Lock, MapPin } from "lucide-re
 import { storiesFetch, type Story } from "@/lib/stories";
 import { rwf } from "@/lib/d2f";
 import { ShareStory } from "@/components/stories/ShareStory";
+import { categoryMeta } from "@/components/stories/StoriesHome";
 
 export function StoryDetail({ slug }: { slug: string }) {
   const [story, setStory] = useState<Story | null>(null);
@@ -52,7 +53,12 @@ export function StoryDetail({ slug }: { slug: string }) {
         <main className="px-4 pb-10">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={story.coverImage || "/images/placeholder.jpg"} alt={story.title} className="w-full aspect-[4/3] object-cover rounded-2xl mt-2" />
-          <h1 className="mt-3 text-2xl font-black text-gray-900">{story.title}</h1>
+          <div className="mt-3 flex items-center gap-2">
+            <h1 className="text-2xl font-black text-gray-900">{story.title}</h1>
+            <span className={`text-[10px] font-black px-2.5 py-1 rounded-full ${categoryMeta(story.category).chip}`}>
+              {categoryMeta(story.category).label.toUpperCase()}
+            </span>
+          </div>
           <div className="mt-2 space-y-1 text-sm text-gray-600">
             <p className="flex items-center gap-2"><Feather className="w-4 h-4 text-emerald-600" /><span className="text-gray-400 w-16">Writer</span>{story.writer || "Michou"}</p>
             <p className="flex items-center gap-2"><ListVideo className="w-4 h-4 text-emerald-600" /><span className="text-gray-400 w-16">Episodes</span>{episodes.length}</p>
