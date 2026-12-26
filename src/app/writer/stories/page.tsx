@@ -336,7 +336,7 @@ export default function WriterStoriesPage() {
                     )}
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-bold text-gray-900 truncate">{s.title}</p>
-                      <p className="text-xs text-gray-500">{s.category} · {s.episodeCount} eps · {s.priceRwf ? rwf(s.priceRwf) : "Free"} · {s.unlocks || 0} readers paid · {rwf(s.gross || 0)}</p>
+                      <p className="text-xs text-gray-500">{s.category} · {(s.episodeCount || 1) > 1 ? `${s.episodeCount} eps` : "Full story"} · {s.priceRwf ? rwf(s.priceRwf) : "Free"} · {s.unlocks || 0} readers paid · {rwf(s.gross || 0)}</p>
                       <p className="text-[11px] font-semibold">{s.published ? <span className="text-emerald-700">Published</span> : <span className="text-amber-600">Hidden</span>} · /stories/{s.slug}</p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>

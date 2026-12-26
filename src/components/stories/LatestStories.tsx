@@ -64,7 +64,7 @@ function StoryHomeCard({ s }: { s: StoryCard }) {
           {s.writer || "Michou"} {s.place ? `· ${s.place}` : ""}
         </p>
         <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 mt-2">
-          <BookOpen className="w-3 h-3" /> {s.episodeCount || 1} {(s.episodeCount || 1) === 1 ? "episode" : "episodes"}
+          <BookOpen className="w-3 h-3" /> {(s.episodeCount || 1) > 1 ? `${s.episodeCount} episodes` : "Full story"}
         </p>
       </div>
     </Link>

@@ -66,9 +66,9 @@ export function EpisodeReader({ slug, position }: { slug: string; position: numb
               <div className="mx-auto w-14 h-14 rounded-2xl bg-emerald-50 flex items-center justify-center">
                 <Lock className="w-7 h-7 text-emerald-600" />
               </div>
-              <h1 className="mt-4 text-xl font-black text-gray-900 text-center">This episode is locked</h1>
+              <h1 className="mt-4 text-xl font-black text-gray-900 text-center">{(story.episodes || []).length > 1 ? "This episode is locked" : "This story is locked"}</h1>
               <p className="mt-1 text-sm text-gray-500 text-center">
-                Unlock the whole story for <span className="font-bold text-emerald-700">{rwf(story.priceRwf)}</span> — every episode, forever.
+                Unlock the whole story for <span className="font-bold text-emerald-700">{rwf(story.priceRwf)}</span> — {(story.episodes || []).length > 1 ? "every episode, forever." : "one payment, forever."}
               </p>
               <div className="mt-4">
                 <UnlockBox story={story} onUnlocked={(t) => load(t)} />
@@ -76,8 +76,10 @@ export function EpisodeReader({ slug, position }: { slug: string; position: numb
             </div>
           ) : episode ? (
             <article>
-              <p className="text-[11px] font-black tracking-widest text-emerald-700 uppercase">Episode {episode.position}</p>
-              <h1 className="mt-1 text-2xl font-black text-gray-900">{episode.title || `Episode ${episode.position}`}</h1>
+              {episodes.length > 1 && (
+                <p className="text-[11px] font-black tracking-widest text-emerald-700 uppercase">Episode {episode.position}</p>
+              )}
+              <h1 className="mt-1 text-2xl font-black text-gray-900">{episode.title && episode.title !== "Full story" ? episode.title : (episodes.length > 1 ? `Episode ${episode.position}` : story?.title || "")}</h1>
               <div
                 className="mt-5 text-gray-800 leading-8 text-[15px] space-y-4 select-none"
                 onContextMenu={(e) => e.preventDefault()}
@@ -96,7 +98,7 @@ export function EpisodeReader({ slug, position }: { slug: string; position: numb
           )}
         </main>
 
-        {episode && (
+        {episode && episodes.length > 1 && (
           <nav className="sticky bottom-0 bg-white border-t border-gray-100 px-4 py-3 flex items-center justify-between">
             {prev ? (
               <Link href={`/stories/${slug}/read/${prev.position}`} className="flex items-center gap-1 text-sm font-semibold text-gray-600">
@@ -115,4 +117,5 @@ export function EpisodeReader({ slug, position }: { slug: string; position: numb
     </div>
   );
 }
+
 

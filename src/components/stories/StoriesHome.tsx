@@ -79,7 +79,7 @@ export function StoriesHome() {
               <h1 className="mt-3 text-2xl font-black text-gray-900">{featured.title}</h1>
               <div className="mt-2 space-y-1 text-sm text-gray-600">
                 <p className="flex items-center gap-2"><Feather className="w-4 h-4 text-emerald-600" /><span className="text-gray-400 w-16">Writer</span>{featured.writer || "Michou"}</p>
-                <p className="flex items-center gap-2"><ListVideo className="w-4 h-4 text-emerald-600" /><span className="text-gray-400 w-16">Episode</span>EP {featured.episodeCount || 1}</p>
+                <p className="flex items-center gap-2"><ListVideo className="w-4 h-4 text-emerald-600" /><span className="text-gray-400 w-16">Episode</span>{(featured.episodeCount || 1) > 1 ? `EP ${featured.episodeCount}` : "Full story"}</p>
                 {featured.place && (
                   <p className="flex items-center gap-2"><MapPin className="w-4 h-4 text-emerald-600" /><span className="text-gray-400 w-16">Place</span>{featured.place}</p>
                 )}
@@ -166,7 +166,7 @@ export function StoriesHome() {
                         </span>
                       </div>
                       <p className="mt-1.5 text-sm font-bold text-gray-900 leading-snug line-clamp-2">{s.title}</p>
-                      <p className="text-[11px] text-gray-500 mt-0.5">{s.writer || "Michou"} · EP {s.episodeCount || 1}</p>
+                      <p className="text-[11px] text-gray-500 mt-0.5">{s.writer || "Michou"} · {(s.episodeCount || 1) > 1 ? `EP ${s.episodeCount}` : "Full story"}</p>
                     </Link>
                   );
                 })}
@@ -203,4 +203,5 @@ export function StoriesHome() {
     </div>
   );
 }
+
 

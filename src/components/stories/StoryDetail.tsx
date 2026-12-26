@@ -62,7 +62,7 @@ export function StoryDetail({ slug }: { slug: string }) {
           </div>
           <div className="mt-2 space-y-1 text-sm text-gray-600">
             <p className="flex items-center gap-2"><Feather className="w-4 h-4 text-emerald-600" /><span className="text-gray-400 w-16">Writer</span>{story.writer || "Michou"}</p>
-            <p className="flex items-center gap-2"><ListVideo className="w-4 h-4 text-emerald-600" /><span className="text-gray-400 w-16">Episodes</span>{episodes.length}</p>
+            <p className="flex items-center gap-2"><ListVideo className="w-4 h-4 text-emerald-600" /><span className="text-gray-400 w-16">Episodes</span>{episodes.length > 1 ? episodes.length : "Full story"}</p>
             {story.place && (
               <p className="flex items-center gap-2"><MapPin className="w-4 h-4 text-emerald-600" /><span className="text-gray-400 w-16">Place</span>{story.place}</p>
             )}
@@ -76,35 +76,40 @@ export function StoryDetail({ slug }: { slug: string }) {
               href={`/stories/${story.slug}/read/${firstEp.position}`}
               className="mt-4 block rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-center py-3 font-bold text-sm"
             >
-              {firstEp.isFree ? `Read FREE — EP ${firstEp.position}` : `Start reading — EP ${firstEp.position}`}
+              {firstEp.isFree ? (episodes.length > 1 ? `Read FREE — EP ${firstEp.position}` : "Read FREE — Full story") : (episodes.length > 1 ? `Start reading — EP ${firstEp.position}` : "Read the story")}
             </Link>
           )}
           {hasLocked && (
             <p className="mt-2 text-center text-xs text-gray-500">
-              Full story unlock: <span className="font-bold text-emerald-700">{rwf(story.priceRwf)}</span> via MTN MoMo — one payment opens every episode.
+              Full story unlock: <span className="font-bold text-emerald-700">{rwf(story.priceRwf)}</span> via MTN MoMo — {episodes.length > 1 ? "one payment opens every episode." : "one payment opens the whole story."}
             </p>
           )}
 
-          <h2 className="mt-6 text-xs font-black tracking-widest text-gray-500 uppercase">Episodes</h2>
-          <div className="mt-2 divide-y divide-gray-100 rounded-2xl border border-gray-100 overflow-hidden">
-            {episodes.map((ep) => (
-              <Link key={ep.id} href={`/stories/${story.slug}/read/${ep.position}`} className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50">
-                <span className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs font-black shrink-0">
-                  {ep.position}
-                </span>
-                <span className="flex-1 min-w-0">
-                  <span className="block text-sm font-semibold text-gray-900 truncate">{ep.title || `Episode ${ep.position}`}</span>
-                  <span className="block text-[11px] text-gray-400">{ep.isFree ? "Free" : `Locked · unlocks with ${rwf(story.priceRwf)}`}</span>
-                </span>
-                {ep.isFree ? <BookOpen className="w-4 h-4 text-emerald-600 shrink-0" /> : <Lock className="w-4 h-4 text-gray-300 shrink-0" />}
-              </Link>
-            ))}
-            {episodes.length === 0 && <p className="px-4 py-6 text-sm text-gray-400 text-center">No episodes published yet.</p>}
-          </div>
+          {episodes.length > 1 && (
+            <>
+              <h2 className="mt-6 text-xs font-black tracking-widest text-gray-500 uppercase">Episodes</h2>
+              <div className="mt-2 divide-y divide-gray-100 rounded-2xl border border-gray-100 overflow-hidden">
+                {episodes.map((ep) => (
+                  <Link key={ep.id} href={`/stories/${story.slug}/read/${ep.position}`} className="flex items-center gap-3 px-4 py-3 hover:bg-gray-50">
+                    <span className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs font-black shrink-0">
+                      {ep.position}
+                    </span>
+                    <span className="flex-1 min-w-0">
+                      <span className="block text-sm font-semibold text-gray-900 truncate">{ep.title || `Episode ${ep.position}`}</span>
+                      <span className="block text-[11px] text-gray-400">{ep.isFree ? "Free" : `Locked · unlocks with ${rwf(story.priceRwf)}`}</span>
+                    </span>
+                    {ep.isFree ? <BookOpen className="w-4 h-4 text-emerald-600 shrink-0" /> : <Lock className="w-4 h-4 text-gray-300 shrink-0" />}
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
+          {episodes.length === 0 && <p className="px-4 py-6 text-sm text-gray-400 text-center">Not published yet.</p>}
           <StoriesFooter />
         </main>
       </div>
     </div>
   );
 }
+
 
