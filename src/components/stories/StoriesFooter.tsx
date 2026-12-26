@@ -3,17 +3,14 @@
 import { Facebook, Instagram, MessageCircle, Music2, Share2, Twitter } from "lucide-react";
 
 // Uw Michou's social card — sits at the bottom of the stories page.
-// WhatsApp is a direct chat link; the social icons open the platform search
-// for "Uw Michou The Story Teller" (swap to direct profile URLs when known).
-const SEARCH_Q = encodeURIComponent("Uw Michou The Story Teller");
 const SOCIALS = [
-  { name: "Facebook", icon: Facebook, url: `https://www.facebook.com/search/top?q=${SEARCH_Q}`, bg: "bg-[#1877F2]" },
-  { name: "TikTok", icon: Music2, url: `https://www.tiktok.com/search?q=${SEARCH_Q}`, bg: "bg-black" },
-  { name: "Instagram", icon: Instagram, url: `https://www.instagram.com/${"uwmichou"}/`, bg: "bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600" },
-  { name: "X", icon: Twitter, url: `https://x.com/search?q=${SEARCH_Q}`, bg: "bg-gray-900" },
+  { name: "Facebook", icon: Facebook, url: "https://web.facebook.com/profile.php?id=100090203568692", bg: "bg-[#1877F2]" },
+  { name: "TikTok", icon: Music2, url: "https://www.tiktok.com/@michoustoryteller", bg: "bg-black" },
+  { name: "Instagram", icon: Instagram, url: "https://www.instagram.com/uw_michou1/", bg: "bg-gradient-to-tr from-yellow-400 via-pink-500 to-purple-600" },
+  { name: "X", icon: Twitter, url: "https://x.com/UwMichou", bg: "bg-gray-900" },
 ];
 
-const WHATSAPP = "https://wa.me/250786169052?text=" + encodeURIComponent("Muraho Michou! Nkunda inkuru zawe kuri Umunsi Stories.");
+const WHATSAPP = "https://wa.me/250726249820?text=" + encodeURIComponent("Muraho Michou! Nkunda inkuru zawe kuri Umunsi Stories.");
 
 export function StoriesFooter() {
   return (
@@ -56,7 +53,7 @@ export function StoriesFooter() {
           className="relative mt-4 flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5b] text-white font-bold py-3 text-sm transition-colors"
         >
           <MessageCircle className="w-5 h-5" />
-          Chat on WhatsApp — 0786 169 052
+          Chat on WhatsApp — 0726 249 820
         </a>
       </div>
 
