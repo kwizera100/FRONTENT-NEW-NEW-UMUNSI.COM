@@ -21,18 +21,44 @@ interface ArticleContentProps {
 
 const AD_CLIENT = "ca-pub-3584259871242471";
 
-// All in-article units reuse the homepage slot — the same pattern
-// articlepaid uses (one live ad-unit ID repeated for every placement).
-// The previous per-position slot IDs never filled.
-const IN_CONTENT_SLOT = "5694241340";
-const IN_CONTENT_ADS: Array<{ afterParagraph: number; slot: string }> = [
-  { afterParagraph: 2, slot: IN_CONTENT_SLOT },
-  { afterParagraph: 4, slot: IN_CONTENT_SLOT },
-  { afterParagraph: 6, slot: IN_CONTENT_SLOT },
-  { afterParagraph: 8, slot: IN_CONTENT_SLOT },
+// In-paragraph placements — one fresh ad unit per position, each with the
+// markup matching its AdSense unit type (display auto / in-article fluid /
+// in-feed fluid+key), the same pattern articlepaid renders.
+const IN_CONTENT_ADS: Array<{ afterParagraph: number; markup: string }> = [
+  {
+    afterParagraph: 1,
+    markup:
+      '<ins class="adsbygoogle" style="display:block" data-ad-client="' + AD_CLIENT + '" data-ad-slot="8471209198" data-ad-format="auto" data-full-width-responsive="true"></ins>',
+  },
+  {
+    afterParagraph: 3,
+    markup:
+      '<ins class="adsbygoogle" style="display:block" data-ad-client="' + AD_CLIENT + '" data-ad-slot="2266406268" data-ad-format="auto" data-full-width-responsive="true"></ins>',
+  },
+  {
+    afterParagraph: 5,
+    markup:
+      '<ins class="adsbygoogle" style="display:block" data-ad-client="' + AD_CLIENT + '" data-ad-slot="9129684741" data-ad-format="auto" data-full-width-responsive="true"></ins>',
+  },
+  {
+    afterParagraph: 7,
+    markup:
+      '<ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="' + AD_CLIENT + '" data-ad-slot="9377096751"></ins>',
+  },
+  {
+    afterParagraph: 9,
+    markup:
+      '<ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="' + AD_CLIENT + '" data-ad-slot="4516807267"></ins>',
+  },
+  {
+    afterParagraph: 11,
+    markup:
+      '<ins class="adsbygoogle" style="display:block" data-ad-format="fluid" data-ad-layout-key="-6t+ed+2i-1n-4w" data-ad-client="' + AD_CLIENT + '" data-ad-slot="4751456032"></ins>',
+  },
 ];
 
-const END_AD_SLOT = IN_CONTENT_SLOT;
+const END_AD_MARKUP =
+  '<ins class="adsbygoogle" style="display:block" data-ad-client="' + AD_CLIENT + '" data-ad-slot="8471209198" data-ad-format="auto" data-full-width-responsive="true"></ins>';
 
 // Adsterra Native Banner, shown after the third paragraph.
 const NATIVE_AD_KEY = "533b579a4ffcc3c134a9961c1a434570";
@@ -72,15 +98,9 @@ function cleanResizableImages(html: string): string {
   );
 }
 
-function adInsMarkup(slot: string): string {
-  // Same markup articlepaid uses: a plain responsive unit written straight
-  // into the article HTML, so Google sees it at first paint.
-  return `<div data-umunsi-ad="1" style="display:block;text-align:center;margin:1.5rem 0;"><ins class="adsbygoogle" style="display:block" data-ad-client="${AD_CLIENT}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
-}
-
 function injectAdsIntoHtml(html: string): string {
-  // Write <ins> units directly into the article markup after paragraphs
-  // 2/4/6/8 and at the end — identical to how articlepaid renders them.
+  // Write <ins> units directly into the article markup after the chosen
+  // paragraphs and at the end — identical to how articlepaid renders them.
   // Units present in the HTML fill on the library's initial pass; units
   // injected later by DOM surgery are claimed but never requested.
   const queue = [...IN_CONTENT_ADS];
@@ -89,11 +109,11 @@ function injectAdsIntoHtml(html: string): string {
     pIndex += 1;
     if (queue.length && queue[0].afterParagraph === pIndex) {
       const ad = queue.shift()!;
-      return close + adInsMarkup(ad.slot);
+      return close + `<div data-umunsi-ad="1" style="display:block;text-align:center;margin:1.5rem 0;">${ad.markup}</div>`;
     }
     return close;
   });
-  out += adInsMarkup(END_AD_SLOT);
+  out += `<div data-umunsi-ad="1" style="display:block;text-align:center;margin:1.5rem 0;">${END_AD_MARKUP}</div>`;
   return out;
 }
 
