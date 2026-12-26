@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Bell, BookOpen, Feather, Home, ListVideo, Lock, MapPin, Search, UserRound } from "lucide-react";
 import { storiesFetch, type Story } from "@/lib/stories";
 import { rwf } from "@/lib/d2f";
+import { ShareStory } from "@/components/stories/ShareStory";
 
 function firstFree(story: Story) {
   return story.slug;
@@ -84,6 +85,7 @@ export function StoriesHome() {
                   </Link>
                 )}
               </div>
+              <ShareStory slug={featured.slug} title={featured.title} />
             </section>
           )}
 

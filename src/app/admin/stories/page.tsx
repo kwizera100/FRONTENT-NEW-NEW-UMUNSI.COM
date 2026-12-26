@@ -30,7 +30,7 @@ export default function AdminStoriesPage() {
   const [coverPct, setCoverPct] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [form, setForm] = useState({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", published: false });
+  const [form, setForm] = useState({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", storyBody: "", firstFree: true, published: false });
   const [epForm, setEpForm] = useState({ title: "", body: "", isFree: false });
   const [editingEp, setEditingEp] = useState<string | null>(null);
   const [epEdit, setEpEdit] = useState({ title: "", body: "", isFree: false });
@@ -76,8 +76,18 @@ export default function AdminStoriesPage() {
         token,
         body: { ...form, priceRwf: parseInt(form.priceRwf, 10) || 0 },
       });
-      setStories((s) => [d.story, ...s]);
-      setForm({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", published: false });
+      if (form.storyBody.trim()) {
+        await storiesFetch(`/admin/${d.story.id}/episodes`, {
+          method: "POST",
+          token,
+          body: { title: "Episode 1", body: form.storyBody, isFree: form.firstFree },
+        });
+      }
+      const fresh = await storiesFetch<{ stories: Story[] }>("/admin", { token });
+      setStories(fresh.stories || []);
+      setForm({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", storyBody: "", firstFree: true, published: false });
+      setSelected(d.story);
+      await loadEpisodes(token, d.story.id);
       say(`Story created: /stories/${d.story.slug}`);
     } catch (e) { fail(e); } finally { setBusy(false); }
   };
@@ -165,6 +175,13 @@ export default function AdminStoriesPage() {
                 <div><label className={labelClass}>Place</label><input className={inputClass} value={form.place} onChange={(e) => setForm({ ...form, place: e.target.value })} placeholder="Kigali, Rwanda" /></div>
               </div>
               <div><label className={labelClass}>Description</label><textarea className={inputClass} rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
+              <div>
+                <label className={labelClass}>Story text — saved as Episode 1</label>
+                <textarea className={inputClass} rows={10} value={form.storyBody} onChange={(e) => setForm({ ...form, storyBody: e.target.value })} placeholder="Paste or write the story here… blank line between paragraphs" />
+                <label className="mt-1 flex items-center gap-2 text-xs font-semibold text-gray-600">
+                  <input type="checkbox" checked={form.firstFree} onChange={(e) => setForm({ ...form, firstFree: e.target.checked })} /> Free (readers get it without paying)
+                </label>
+              </div>
               <div className="grid grid-cols-2 gap-3 items-end">
                 <div>
                   <label className={labelClass}>Unlock price (RWF) — 0 = free</label>

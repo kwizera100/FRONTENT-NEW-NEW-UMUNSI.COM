@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, BookOpen, Feather, ListVideo, Lock, MapPin } from "lucide-react";
 import { storiesFetch, type Story } from "@/lib/stories";
 import { rwf } from "@/lib/d2f";
+import { ShareStory } from "@/components/stories/ShareStory";
 
 export function StoryDetail({ slug }: { slug: string }) {
   const [story, setStory] = useState<Story | null>(null);
@@ -60,6 +61,8 @@ export function StoryDetail({ slug }: { slug: string }) {
             )}
           </div>
           {story.description && <p className="mt-3 text-sm text-gray-600 leading-relaxed">{story.description}</p>}
+
+          <ShareStory slug={story.slug} title={story.title} />
 
           {firstEp && (
             <Link
