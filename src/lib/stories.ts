@@ -19,6 +19,7 @@ export interface Story {
   priceRwf: number;
   published: boolean;
   episodeCount: number;
+  freeCount?: number;
   episodes?: StoryEpisode[];
   unlocks?: number;
   gross?: number;

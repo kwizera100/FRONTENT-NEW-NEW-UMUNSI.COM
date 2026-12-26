@@ -82,8 +82,12 @@ export function EpisodeReader({ slug, position }: { slug: string; position: numb
                 className="mt-5 text-gray-800 leading-8 text-[15px] space-y-4 select-none"
                 onContextMenu={(e) => e.preventDefault()}
               >
-                {(episode.body || "").split(/\n{2,}/).map((para, i) => (
-                  <p key={i}>{para}</p>
+                {(episode.body || "").split(/\n\s*\n+/).map((para, i) => (
+                  <p key={i}>
+                    {para.split("\n").map((line, j) => (
+                      <span key={j}>{j > 0 ? <br /> : null}{line}</span>
+                    ))}
+                  </p>
                 ))}
               </div>
             </article>

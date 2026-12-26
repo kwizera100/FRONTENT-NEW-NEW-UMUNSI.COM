@@ -73,7 +73,7 @@ export function StoriesHome() {
                   href={`/stories/${firstFree(featured)}`}
                   className="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-center py-3 font-bold text-sm flex items-center justify-center gap-2"
                 >
-                  <BookOpen className="w-4 h-4" /> Read FREE
+                  <BookOpen className="w-4 h-4" /> {featured.freeCount ? "Read FREE" : "Read story"}
                 </Link>
                 {featured.priceRwf > 0 && (
                   <Link
