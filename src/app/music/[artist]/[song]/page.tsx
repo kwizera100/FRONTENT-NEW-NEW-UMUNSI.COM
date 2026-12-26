@@ -51,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title,
       description,
       siteName: "Umunsi.com",
-      images: [{ url: release.coverUrl, alt: title }],
+      images: [{ url: release.coverUrl, secureUrl: release.coverUrl, alt: title, type: "image/jpeg" }],
     },
     twitter: { card: "summary_large_image", site: "@umunsi", title, description, images: [release.coverUrl] },
   };
