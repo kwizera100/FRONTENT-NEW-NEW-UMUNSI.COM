@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, Copy, Download, ExternalLink, Loader2, Lock, Music, Smartphone, Video } from "lucide-react";
+import { Check, Copy, Download, ExternalLink, Loader2, Lock, Music, PlayCircle, Smartphone, Video } from "lucide-react";
 import { D2fError, d2fFetch, rwf, type D2fRelease } from "@/lib/d2f";
 
 interface Props {
@@ -40,6 +40,8 @@ export function MusicUnlock({ artist, release, serverTime }: Props) {
   const [error, setError] = useState("");
   const [msisdn, setMsisdn] = useState("");
   const [streamUrl, setStreamUrl] = useState("");
+  const [trackUrls, setTrackUrls] = useState<{ id: string; title: string; url: string }[]>([]);
+  const [curTrack, setCurTrack] = useState(0);
   const [receipt, setReceipt] = useState("");
   const [showRestore, setShowRestore] = useState(false);
   const [restoreCode, setRestoreCode] = useState("");
@@ -48,6 +50,7 @@ export function MusicUnlock({ artist, release, serverTime }: Props) {
   const refreshedStream = useRef(false);
 
   const ended = !release.available || now >= endsAt;
+  const playerSrc = trackUrls.length ? (trackUrls[curTrack] ? trackUrls[curTrack].url : trackUrls[0].url) : streamUrl;
 
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now() + clockOffset.current), 1000);
@@ -57,12 +60,13 @@ export function MusicUnlock({ artist, release, serverTime }: Props) {
   const openStream = useCallback(
     async (token: string) => {
       try {
-        const data = await d2fFetch<{ url: string }>(`/public/releases/${release.id}/stream-token`, {
+        const data = await d2fFetch<{ url: string; tracks?: { id: string; title: string; url: string }[] }>(`/public/releases/${release.id}/stream-token`, {
           method: "POST",
           token,
           body: {},
         });
         setStreamUrl(data.url);
+        setTrackUrls(data.tracks || []);
         setPhase("idle");
         setError("");
       } catch (err) {
@@ -221,7 +225,7 @@ export function MusicUnlock({ artist, release, serverTime }: Props) {
 
       {unlocked && isVideo ? (
         <video
-          src={streamUrl}
+          src={playerSrc}
           poster={release.coverUrl}
           controls
           playsInline
@@ -260,13 +264,46 @@ export function MusicUnlock({ artist, release, serverTime }: Props) {
 
       {unlocked && !isVideo && (
         <audio
-          src={streamUrl}
+          src={playerSrc}
           controls
           controlsList="nodownload noremoteplayback"
           onContextMenu={noDownload}
           onError={onPlayerError}
           className="w-full"
         />
+      )}
+
+      {(release.tracks || []).length > 0 && (
+        <div className="rounded-2xl border border-gray-200 overflow-hidden">
+          <p className="px-4 py-2.5 bg-gray-50 text-[11px] font-black uppercase tracking-wider text-gray-500 border-b border-gray-100">
+            Track list - {release.tracks!.length} tracks
+          </p>
+          <div className="divide-y divide-gray-100">
+            {release.tracks!.map((t, i) => (
+              <button
+                key={t.id}
+                type="button"
+                disabled={!unlocked || trackUrls.length === 0}
+                onClick={() => setCurTrack(i)}
+                className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors ${
+                  unlocked && curTrack === i ? "bg-blue-50" : unlocked ? "hover:bg-gray-50" : "opacity-60 cursor-not-allowed"
+                }`}
+              >
+                <span className="w-6 text-xs font-black text-gray-400 shrink-0">{i + 1}.</span>
+                {unlocked && curTrack === i ? (
+                  <PlayCircle className="w-5 h-5 text-blue-600 shrink-0" />
+                ) : unlocked ? (
+                  <PlayCircle className="w-5 h-5 text-gray-300 shrink-0" />
+                ) : (
+                  <Lock className="w-4 h-4 text-gray-300 shrink-0" />
+                )}
+                <span className={`text-sm font-semibold truncate ${unlocked && curTrack === i ? "text-blue-700" : "text-gray-800"}`}>
+                  {t.title}
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
       )}
 
       {unlocked && (
@@ -279,13 +316,13 @@ export function MusicUnlock({ artist, release, serverTime }: Props) {
               Receipt code: <span className="font-mono font-bold">{receipt}</span>. Keep it to open this on another phone.
             </p>
           )}
-          {streamUrl && !ended && (
+          {playerSrc && !ended && (
             <a
-              href={`${streamUrl}&dl=1`}
+              href={`${playerSrc}&dl=1`}
               download
               className="mt-3 inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-bold text-white hover:bg-green-700 transition-colors"
             >
-              <Download className="w-4 h-4" /> Download {isVideo ? "video" : "song"} to your device
+              <Download className="w-4 h-4" /> Download {trackUrls.length ? `track ${curTrack + 1}` : isVideo ? "video" : "song"} to your device
             </a>
           )}
         </div>

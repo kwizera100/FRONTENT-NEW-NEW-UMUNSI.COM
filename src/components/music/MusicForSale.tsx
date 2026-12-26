@@ -7,6 +7,7 @@ type SaleRelease = {
   title: string;
   type: "AUDIO" | "VIDEO";
   releaseKind?: "SINGLE" | "EP" | "ALBUM";
+  trackCount?: number;
   priceRwf: number;
   coverUrl: string;
   presaleEndsAt: string;
@@ -61,7 +62,7 @@ export function ReleaseCard({ r }: { r: SaleRelease }) {
         </p>
         <p className="text-xs text-gray-500 mt-1 truncate">{r.artistName}</p>
         <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-purple-600 mt-2">
-          <Timer className="w-3 h-3" /> On pre-sale - unlocks after payment
+          <Timer className="w-3 h-3" /> {(r.trackCount || 0) > 1 ? `${r.trackCount} tracks - ` : ""}On pre-sale - unlocks after payment
         </p>
       </div>
     </Link>

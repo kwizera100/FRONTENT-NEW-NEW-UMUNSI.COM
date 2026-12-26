@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, Copy, Disc3, Image as ImageIcon, ListMusic, Loader2, Music, Upload, Video } from "lucide-react";
+import { Check, Copy, Disc3, Image as ImageIcon, ListMusic, Loader2, Music, Plus, Upload, Video, X } from "lucide-react";
 import { d2fFetch, d2fUpload } from "@/lib/d2f";
 
 export const inputClass =
@@ -192,7 +192,13 @@ export function ReleaseForm({ token, endpoint, onCreated }: { token: string; end
   const [endsAt, setEndsAt] = useState("");
   const [externalUrl, setExternalUrl] = useState("");
   const [media, setMedia] = useState<File | null>(null);
+  const [tracks, setTracks] = useState<{ key: number; title: string; file: File | null }[]>([
+    { key: 0, title: "", file: null },
+    { key: 1, title: "", file: null },
+    { key: 2, title: "", file: null },
+  ]);
   const [progress, setProgress] = useState<number | null>(null);
+  const [progressText, setProgressText] = useState("");
   const [error, setError] = useState("");
   const [createdLink, setCreatedLink] = useState("");
 
@@ -202,18 +208,49 @@ export function ReleaseForm({ token, endpoint, onCreated }: { token: string; end
     e.preventDefault();
     setError("");
     setCreatedLink("");
-    if (!media) return setError(`Choose the full ${mediaType === "VIDEO" ? "video" : "audio"} file`);
+    const isMulti = releaseKind !== "SINGLE";
+    const minTracks = releaseKind === "EP" ? 3 : 4;
+    if (!isMulti && !media) return setError(`Choose the full ${mediaType === "VIDEO" ? "video" : "audio"} file`);
+    if (isMulti) {
+      const filled = tracks.filter((t) => t.title.trim() || t.file);
+      if (filled.length < minTracks) return setError(releaseKind === "EP" ? "An EP needs at least 3 tracks" : "An album needs at least 4 tracks");
+      for (let i = 0; i < filled.length; i += 1) {
+        const t = filled[i];
+        if (!t.title.trim()) return setError(`Track ${i + 1} needs a title`);
+        if (!t.file) return setError(`Choose the ${mediaType === "VIDEO" ? "video" : "audio"} file for "${t.title.trim()}"`);
+      }
+    }
     if (!coverUrl) return setError("Upload the cover art");
     const ends = new Date(endsAt);
     if (Number.isNaN(ends.getTime()) || ends.getTime() <= Date.now()) return setError("Choose a pre-sale end date in the future");
 
     setProgress(0);
     try {
-      const upload = await d2fUpload(media, mediaType === "VIDEO" ? "video" : "audio", token, setProgress);
-      const data = await d2fFetch<{ path: string }>(endpoint, {
-        method: "POST",
-        token,
-        body: {
+      let body: Record<string, unknown>;
+      if (isMulti) {
+        const filled = tracks.filter((t) => t.title.trim() && t.file);
+        const uploaded: { uploadId: string; title: string }[] = [];
+        for (let i = 0; i < filled.length; i += 1) {
+          const t = filled[i];
+          setProgressText(`Uploading track ${i + 1} of ${filled.length} - ${t.title.trim()}`);
+          const upload = await d2fUpload(t.file as File, mediaType === "VIDEO" ? "video" : "audio", token, setProgress);
+          uploaded.push({ uploadId: upload.uploadId || "", title: t.title.trim() });
+        }
+        body = {
+          title,
+          description,
+          mediaType,
+          releaseKind,
+          coverUrl,
+          priceRwf: Number(priceRwf),
+          presaleEndsAt: ends.toISOString(),
+          externalUrl,
+          tracks: uploaded,
+        };
+      } else {
+        setProgressText(`Uploading ${mediaType === "VIDEO" ? "video" : "audio"} file`);
+        const upload = await d2fUpload(media as File, mediaType === "VIDEO" ? "video" : "audio", token, setProgress);
+        body = {
           title,
           description,
           mediaType,
@@ -223,7 +260,13 @@ export function ReleaseForm({ token, endpoint, onCreated }: { token: string; end
           presaleEndsAt: ends.toISOString(),
           externalUrl,
           mediaUploadId: upload.uploadId,
-        },
+        };
+      }
+      setProgressText("Finishing up...");
+      const data = await d2fFetch<{ path: string }>(endpoint, {
+        method: "POST",
+        token,
+        body,
       });
       setCreatedLink(`${window.location.origin}${data.path}`);
       setTitle("");
@@ -233,11 +276,17 @@ export function ReleaseForm({ token, endpoint, onCreated }: { token: string; end
       setEndsAt("");
       setExternalUrl("");
       setMedia(null);
+      setTracks([
+        { key: Date.now(), title: "", file: null },
+        { key: Date.now() + 1, title: "", file: null },
+        { key: Date.now() + 2, title: "", file: null },
+      ]);
       onCreated();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Upload failed");
     } finally {
       setProgress(null);
+      setProgressText("");
     }
   };
 
@@ -289,7 +338,11 @@ export function ReleaseForm({ token, endpoint, onCreated }: { token: string; end
           ))}
         </div>
         <p className="text-xs text-gray-400 mt-2">
-          For an EP or Album, upload the tracks joined into one audio or video file (or release each track as a Single).
+          {releaseKind === "EP"
+            ? "An EP is 3 to 10 tracks - upload each song as its own file below."
+            : releaseKind === "ALBUM"
+              ? "An album is 4 to 40 tracks - upload each song as its own file below."
+              : "One song or one video file."}
         </p>
       </div>
 
@@ -310,33 +363,102 @@ export function ReleaseForm({ token, endpoint, onCreated }: { token: string; end
         />
       </div>
 
-      <div>
-        <span className={labelClass}>{mediaType === "VIDEO" ? "Full video (MP4)" : "Full audio (MP3, WAV or M4A)"}</span>
-        <div className="border-2 border-dashed border-gray-300 rounded-xl p-5 text-center hover:border-blue-400 transition-colors">
-          <Upload className="w-10 h-10 text-gray-400 mx-auto mb-3" />
-          {media && (
-            <p className="text-sm font-semibold text-gray-700 mb-2 break-all">
-              {media.name} ({(media.size / (1024 * 1024)).toFixed(1)} MB)
+      {releaseKind === "SINGLE" ? (
+        <div>
+          <span className={labelClass}>{mediaType === "VIDEO" ? "Full video (MP4)" : "Full audio (MP3, WAV or M4A)"}</span>
+          <div className="border-2 border-dashed border-gray-300 rounded-xl p-5 text-center hover:border-blue-400 transition-colors">
+            <Upload className="w-10 h-10 text-gray-400 mx-auto mb-3" />
+            {media && (
+              <p className="text-sm font-semibold text-gray-700 mb-2 break-all">
+                {media.name} ({(media.size / (1024 * 1024)).toFixed(1)} MB)
+              </p>
+            )}
+            <button type="button" disabled={busy} onClick={() => mediaInput.current?.click()} className={secondaryButton}>
+              {media ? "Change file" : "Choose file"}
+            </button>
+            <p className="text-xs text-gray-400 mt-2">
+              {mediaType === "VIDEO" ? "Up to 1 GB." : "Up to 300 MB."} Fans can only stream it after paying.
             </p>
-          )}
-          <button type="button" disabled={busy} onClick={() => mediaInput.current?.click()} className={secondaryButton}>
-            {media ? "Change file" : "Choose file"}
-          </button>
-          <p className="text-xs text-gray-400 mt-2">
-            {mediaType === "VIDEO" ? "Up to 1 GB." : "Up to 300 MB."} Fans can only stream it after paying.
-          </p>
+          </div>
+          <input
+            ref={mediaInput}
+            type="file"
+            accept={mediaType === "VIDEO" ? "video/mp4,.mp4" : "audio/mpeg,audio/wav,audio/x-wav,audio/mp4,.mp3,.wav,.m4a"}
+            className="hidden"
+            onChange={(e) => {
+              setMedia(e.target.files?.[0] || null);
+              e.target.value = "";
+            }}
+          />
         </div>
-        <input
-          ref={mediaInput}
-          type="file"
-          accept={mediaType === "VIDEO" ? "video/mp4,.mp4" : "audio/mpeg,audio/wav,audio/x-wav,audio/mp4,.mp3,.wav,.m4a"}
-          className="hidden"
-          onChange={(e) => {
-            setMedia(e.target.files?.[0] || null);
-            e.target.value = "";
-          }}
-        />
-      </div>
+      ) : (
+        <div>
+          <span className={labelClass}>
+            Tracks ({mediaType === "VIDEO" ? "MP4 videos" : "MP3, WAV or M4A audio"}) - {releaseKind === "EP" ? "3 to 10" : "4 to 40"} tracks
+          </span>
+          <div className="space-y-3">
+            {tracks.map((track, i) => (
+              <div key={track.key} className="rounded-xl border border-gray-200 p-3 space-y-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-black text-gray-400 w-6 shrink-0">{i + 1}.</span>
+                  <input
+                    className={inputClass}
+                    placeholder={`Track ${i + 1} title`}
+                    value={track.title}
+                    disabled={busy}
+                    maxLength={120}
+                    onChange={(e) =>
+                      setTracks((prev) => prev.map((t) => (t.key === track.key ? { ...t, title: e.target.value } : t)))
+                    }
+                  />
+                  {tracks.length > 1 && (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setTracks((prev) => prev.filter((t) => t.key !== track.key))}
+                      className="p-2 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 shrink-0"
+                      aria-label="Remove track"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  )}
+                </div>
+                <label
+                  className={`flex items-center gap-2 rounded-lg border-2 border-dashed px-3 py-2.5 text-sm cursor-pointer transition-colors ${
+                    track.file ? "border-green-300 bg-green-50 text-green-800" : "border-gray-200 text-gray-500 hover:border-blue-400"
+                  } ${busy ? "opacity-50 pointer-events-none" : ""}`}
+                >
+                  <Upload className="w-4 h-4 shrink-0" />
+                  <span className="truncate font-semibold">
+                    {track.file ? `${track.file.name} (${(track.file.size / (1024 * 1024)).toFixed(1)} MB)` : "Choose file"}
+                  </span>
+                  <input
+                    type="file"
+                    className="hidden"
+                    disabled={busy}
+                    accept={mediaType === "VIDEO" ? "video/mp4,.mp4" : "audio/mpeg,audio/wav,audio/x-wav,audio/mp4,.mp3,.wav,.m4a"}
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] || null;
+                      setTracks((prev) => prev.map((t) => (t.key === track.key ? { ...t, file } : t)));
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
+            ))}
+            {tracks.length < 40 && (
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setTracks((prev) => [...prev, { key: Date.now(), title: "", file: null }])}
+                className="w-full rounded-xl border-2 border-dashed border-blue-300 text-blue-600 font-bold text-sm py-3 flex items-center justify-center gap-2 hover:bg-blue-50 transition-colors"
+              >
+                <Plus className="w-4 h-4" /> Upload another track
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       <ImagePicker token={token} value={coverUrl} onChange={setCoverUrl} label="Cover art (shown when the link is shared)" />
 
@@ -383,7 +505,7 @@ export function ReleaseForm({ token, endpoint, onCreated }: { token: string; end
           <div className="h-2 rounded-full bg-gray-100 overflow-hidden">
             <div className="h-full bg-blue-600 transition-all" style={{ width: `${progress}%` }} />
           </div>
-          <p className="text-xs text-gray-500 mt-1">Uploading... {progress}%. Keep this page open.</p>
+          <p className="text-xs text-gray-500 mt-1">{progressText || "Uploading"}... {progress}%. Keep this page open.</p>
         </div>
       )}
       {error && <p className="text-sm font-semibold text-red-600">{error}</p>}

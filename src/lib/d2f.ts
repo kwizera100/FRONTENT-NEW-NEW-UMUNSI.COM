@@ -24,6 +24,8 @@ export interface D2fRelease {
   description: string;
   mediaType: "AUDIO" | "VIDEO";
   releaseKind?: "SINGLE" | "EP" | "ALBUM";
+  trackCount?: number;
+  tracks?: { id: string; title: string; position?: number }[];
   coverUrl: string;
   priceRwf: number;
   presaleEndsAt: string;
