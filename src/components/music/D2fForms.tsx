@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Check, Copy, Image as ImageIcon, Loader2, Music, Upload, Video } from "lucide-react";
+import { Check, Copy, Disc3, Image as ImageIcon, ListMusic, Loader2, Music, Upload, Video } from "lucide-react";
 import { d2fFetch, d2fUpload } from "@/lib/d2f";
 
 export const inputClass =
@@ -184,6 +184,7 @@ export function ArtistProfileForm({
 export function ReleaseForm({ token, endpoint, onCreated }: { token: string; endpoint: string; onCreated: () => void }) {
   const mediaInput = useRef<HTMLInputElement>(null);
   const [mediaType, setMediaType] = useState<"AUDIO" | "VIDEO">("AUDIO");
+  const [releaseKind, setReleaseKind] = useState<"SINGLE" | "EP" | "ALBUM">("SINGLE");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [coverUrl, setCoverUrl] = useState("");
@@ -216,6 +217,7 @@ export function ReleaseForm({ token, endpoint, onCreated }: { token: string; end
           title,
           description,
           mediaType,
+          releaseKind,
           coverUrl,
           priceRwf: Number(priceRwf),
           presaleEndsAt: ends.toISOString(),
@@ -262,6 +264,33 @@ export function ReleaseForm({ token, endpoint, onCreated }: { token: string; end
             </button>
           ))}
         </div>
+      </div>
+
+      <div>
+        <span className={labelClass}>Release type</span>
+        <div className="grid grid-cols-3 gap-3">
+          {([
+            { value: "SINGLE", label: "Single", icon: Music },
+            { value: "EP", label: "EP", icon: ListMusic },
+            { value: "ALBUM", label: "Album", icon: Disc3 },
+          ] as const).map(({ value, label, icon: Icon }) => (
+            <button
+              key={value}
+              type="button"
+              disabled={busy}
+              onClick={() => setReleaseKind(value)}
+              className={`px-3 py-3 rounded-xl border-2 font-bold text-sm flex items-center justify-center gap-2 transition-colors ${
+                releaseKind === value ? "border-blue-600 bg-blue-50 text-blue-700" : "border-gray-200 text-gray-600 hover:border-gray-300"
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              {label}
+            </button>
+          ))}
+        </div>
+        <p className="text-xs text-gray-400 mt-2">
+          For an EP or Album, upload the tracks joined into one audio or video file (or release each track as a Single).
+        </p>
       </div>
 
       <div>

@@ -247,7 +247,14 @@ export function MusicUnlock({ artist, release, serverTime }: Props) {
       )}
 
       <div>
-        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight break-words">{release.title}</h1>
+        <div className="flex items-center gap-2 flex-wrap">
+          <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight break-words">{release.title}</h1>
+          {release.releaseKind && release.releaseKind !== "SINGLE" && (
+            <span className="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-700 text-xs font-black uppercase tracking-wider shrink-0">
+              {release.releaseKind === "EP" ? "EP" : "Album"}
+            </span>
+          )}
+        </div>
         {release.description && <p className="mt-2 text-gray-600 whitespace-pre-line break-words">{release.description}</p>}
       </div>
 

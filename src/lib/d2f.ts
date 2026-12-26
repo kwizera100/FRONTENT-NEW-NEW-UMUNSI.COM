@@ -23,6 +23,7 @@ export interface D2fRelease {
   slug: string;
   description: string;
   mediaType: "AUDIO" | "VIDEO";
+  releaseKind?: "SINGLE" | "EP" | "ALBUM";
   coverUrl: string;
   priceRwf: number;
   presaleEndsAt: string;

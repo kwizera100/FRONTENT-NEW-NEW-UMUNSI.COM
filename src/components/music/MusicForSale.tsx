@@ -6,6 +6,7 @@ type SaleRelease = {
   slug: string;
   title: string;
   type: "AUDIO" | "VIDEO";
+  releaseKind?: "SINGLE" | "EP" | "ALBUM";
   priceRwf: number;
   coverUrl: string;
   presaleEndsAt: string;
@@ -48,7 +49,7 @@ export function ReleaseCard({ r }: { r: SaleRelease }) {
           <PlayCircle className="w-12 h-12 text-white drop-shadow" />
         </div>
         <span className="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-black/70 text-white text-[10px] font-black uppercase tracking-wider">
-          {r.type}
+          {r.releaseKind && r.releaseKind !== "SINGLE" ? `${r.releaseKind} · ${r.type}` : r.type}
         </span>
         <span className="absolute top-2 right-2 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500 text-white text-[10px] font-black">
           <Lock className="w-3 h-3" /> {Number(r.priceRwf).toLocaleString()} RWF
