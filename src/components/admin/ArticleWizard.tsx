@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { PostEditor } from './PostEditor';
 import '@/app/admin/posts/new/hide-sidebar.css';
-import { Image as ImageIcon, X, Menu, LayoutDashboard, FileText, PenSquare, FolderTree, Users, MessageCircle, Coins, Crown, CreditCard, Settings, ChevronDown, ArrowLeft } from 'lucide-react';
+import { Image as ImageIcon, X, Menu, LayoutDashboard, FileText, PenSquare, FolderTree, Users, MessageCircle, Coins, Crown, CreditCard, Music, Settings, ChevronDown, ArrowLeft } from 'lucide-react';
 
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -14,6 +14,7 @@ const navItems = [
   { href: '/admin/users', label: 'Users', icon: Users },
   { href: '/admin/comments', label: 'Comments', icon: MessageCircle },
   { href: '/admin/earnings', label: 'Earnings', icon: Coins },
+  { href: '/admin/d2f', label: 'Music Sales', icon: Music },
   { href: '/admin/payment', label: 'Payment & Ads', icon: Crown },
   { href: '/admin/payments', label: 'Payments', icon: CreditCard },
   { href: '/admin/settings', label: 'Settings', icon: Settings },

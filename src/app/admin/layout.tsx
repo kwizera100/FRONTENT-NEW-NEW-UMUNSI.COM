@@ -19,6 +19,7 @@ import {
   MessageCircle,
   Coins,
   CreditCard,
+  Music,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -31,6 +32,7 @@ const navItems = [
   { href: "/admin/users", label: "Users", icon: Users },
   { href: "/admin/comments", label: "Comments", icon: MessageCircle },
   { href: "/admin/earnings", label: "Earnings", icon: Coins },
+  { href: "/admin/d2f", label: "Music Sales", icon: Music },
   { href: "/admin/payment", label: "Payment & Ads", icon: Crown },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
   { href: "/admin/settings", label: "Settings", icon: Settings },
