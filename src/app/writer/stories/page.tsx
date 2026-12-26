@@ -37,7 +37,7 @@ export default function WriterStoriesPage() {
   const [coverPct, setCoverPct] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [form, setForm] = useState({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", storyBody: "", firstFree: true, epCount: 2, category: "URUKUNDO", published: true });
+  const [form, setForm] = useState({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", storyBody: "", firstFree: true, epCount: 2, category: "URUKUNDO", published: true, storyType: "EPISODES" as "EPISODES" | "FULL" });
   const [epForm, setEpForm] = useState({ title: "", body: "", isFree: false });
   const [editingEp, setEditingEp] = useState<string | null>(null);
   const [epEdit, setEpEdit] = useState({ title: "", body: "", isFree: false });
@@ -93,19 +93,19 @@ export default function WriterStoriesPage() {
         token,
         body: { ...form, priceRwf: parseInt(form.priceRwf, 10) || 0 },
       });
-      const total = Math.min(10, Math.max(1, form.epCount || 1));
+      const total = form.storyType === "FULL" ? 1 : Math.min(10, Math.max(1, form.epCount || 1));
       for (let i = 1; i <= total; i += 1) {
         await storiesFetch(`/writer/${d.story.id}/episodes`, {
           method: "POST",
           token,
           body: i === 1
-            ? { title: "Episode 1", body: form.storyBody, isFree: form.firstFree }
+            ? { title: form.storyType === "FULL" ? "Full story" : "Episode 1", body: form.storyBody, isFree: form.firstFree }
             : { title: `Episode ${i}`, body: "", isFree: false },
         });
       }
       const fresh = await storiesFetch<{ stories: Story[] }>("/writer", { token });
       setStories(fresh.stories || []);
-      setForm({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", storyBody: "", firstFree: true, epCount: 2, category: "URUKUNDO", published: true });
+      setForm({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", storyBody: "", firstFree: true, epCount: 2, category: "URUKUNDO", published: true, storyType: "EPISODES" });
       setSelected(d.story);
       await loadEpisodes(token, d.story.id);
       await loadBuyers(token, d.story.id);
@@ -234,7 +234,20 @@ export default function WriterStoriesPage() {
                   <div><label className={labelClass}>Place</label><input className={inputClass} value={form.place} onChange={(e) => setForm({ ...form, place: e.target.value })} placeholder="Kigali, Rwanda" /></div>
                 </div>
                 <div><label className={labelClass}>Description</label><textarea className={inputClass} rows={2} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} /></div>
-                <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className={labelClass}>Story type</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button type="button" onClick={() => setForm({ ...form, storyType: "FULL" })} className={`px-3 py-2.5 rounded-xl border-2 text-sm font-bold transition-colors ${form.storyType === "FULL" ? "border-emerald-600 bg-emerald-50 text-emerald-700" : "border-gray-200 text-gray-500 hover:border-gray-300"}`}>
+                      Full story
+                      <span className="block text-[10px] font-semibold opacity-70">One piece — no episodes</span>
+                    </button>
+                    <button type="button" onClick={() => setForm({ ...form, storyType: "EPISODES" })} className={`px-3 py-2.5 rounded-xl border-2 text-sm font-bold transition-colors ${form.storyType === "EPISODES" ? "border-emerald-600 bg-emerald-50 text-emerald-700" : "border-gray-200 text-gray-500 hover:border-gray-300"}`}>
+                      Episodes
+                      <span className="block text-[10px] font-semibold opacity-70">Split into parts</span>
+                    </button>
+                  </div>
+                </div>
+                <div className={`grid ${form.storyType === "EPISODES" ? "grid-cols-2" : "grid-cols-1"} gap-3`}>
                   <div>
                     <label className={labelClass}>Category</label>
                     <select className={inputClass} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
@@ -244,17 +257,19 @@ export default function WriterStoriesPage() {
                       <option value="INKURU MPAMO">Inkuru mpamo (moral)</option>
                     </select>
                   </div>
-                  <div>
-                    <label className={labelClass}>Episodes (1–10)</label>
-                    <div className="flex items-center gap-2">
-                      <button type="button" onClick={() => setForm({ ...form, epCount: Math.max(1, (form.epCount || 1) - 1) })} className="w-9 h-9 rounded-lg border border-gray-300 font-black text-gray-600 hover:bg-gray-50">−</button>
-                      <span className="flex-1 text-center font-black text-lg text-gray-900">{form.epCount}</span>
-                      <button type="button" onClick={() => setForm({ ...form, epCount: Math.min(10, (form.epCount || 1) + 1) })} className="w-9 h-9 rounded-lg border border-gray-300 font-black text-gray-600 hover:bg-gray-50">+</button>
+                  {form.storyType === "EPISODES" && (
+                    <div>
+                      <label className={labelClass}>Episodes (1–10)</label>
+                      <div className="flex items-center gap-2">
+                        <button type="button" onClick={() => setForm({ ...form, epCount: Math.max(1, (form.epCount || 1) - 1) })} className="w-9 h-9 rounded-lg border border-gray-300 font-black text-gray-600 hover:bg-gray-50">−</button>
+                        <span className="flex-1 text-center font-black text-lg text-gray-900">{form.epCount}</span>
+                        <button type="button" onClick={() => setForm({ ...form, epCount: Math.min(10, (form.epCount || 1) + 1) })} className="w-9 h-9 rounded-lg border border-gray-300 font-black text-gray-600 hover:bg-gray-50">+</button>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
                 <div>
-                  <label className={labelClass}>Story text — saved as Episode 1</label>
+                  <label className={labelClass}>{form.storyType === "FULL" ? "Full story text" : "Story text — saved as Episode 1"}</label>
                   <textarea className={inputClass} rows={10} value={form.storyBody} onChange={(e) => setForm({ ...form, storyBody: e.target.value })} placeholder="Paste or write the story here… blank line between paragraphs" />
                   <label className="mt-1 flex items-center gap-2 text-xs font-semibold text-gray-600">
                     <input type="checkbox" checked={form.firstFree} onChange={(e) => setForm({ ...form, firstFree: e.target.checked })} /> Free (readers get it without paying)
