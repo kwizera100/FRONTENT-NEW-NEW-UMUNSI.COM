@@ -7,6 +7,7 @@ import { storiesFetch, type Story } from "@/lib/stories";
 import { rwf } from "@/lib/d2f";
 import { ShareStory } from "@/components/stories/ShareStory";
 import { categoryMeta } from "@/components/stories/StoriesHome";
+import { StoriesFooter } from "@/components/stories/StoriesFooter";
 
 export function StoryDetail({ slug }: { slug: string }) {
   const [story, setStory] = useState<Story | null>(null);
@@ -100,6 +101,7 @@ export function StoryDetail({ slug }: { slug: string }) {
             ))}
             {episodes.length === 0 && <p className="px-4 py-6 text-sm text-gray-400 text-center">No episodes published yet.</p>}
           </div>
+          <StoriesFooter />
         </main>
       </div>
     </div>

@@ -6,6 +6,7 @@ import { ArrowLeft, Bell, BookOpen, Feather, Ghost, Heart, Home, ListVideo, Lock
 import { storiesFetch, type Story } from "@/lib/stories";
 import { rwf } from "@/lib/d2f";
 import { ShareStory } from "@/components/stories/ShareStory";
+import { StoriesFooter } from "@/components/stories/StoriesFooter";
 
 export const STORY_CATEGORIES = [
   { id: "URUKUNDO", label: "Urukundo", sub: "Love & romance", icon: Heart, card: "from-rose-500 via-pink-500 to-red-500", chip: "bg-rose-100 text-rose-700" },
@@ -180,6 +181,8 @@ export function StoriesHome() {
           {stories !== null && stories.length > 0 && (
             <p className="mt-6 text-center text-[11px] text-gray-400">✓ No account needed to read.</p>
           )}
+
+          <StoriesFooter />
         </main>
 
         {/* App-style bottom bar */}
