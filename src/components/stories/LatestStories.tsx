@@ -32,7 +32,7 @@ function StoryHomeCard({ s }: { s: StoryCard }) {
   return (
     <Link
       href={`/stories/${s.slug}`}
-      className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg border border-gray-100 transition-shadow"
+      className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-lg border border-gray-100 transition-shadow w-56 sm:w-64 shrink-0 snap-start"
     >
       <div className="relative aspect-[4/3] bg-emerald-950">
         {s.coverImage ? (
@@ -89,7 +89,7 @@ export async function LatestStories({ limit, title = "Stories by Michou - The St
             </Link>
           )}
         </div>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+        <div className="flex gap-4 overflow-x-auto pb-2 snap-x [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {items.map((s) => (
             <StoryHomeCard key={s.id} s={s} />
           ))}
