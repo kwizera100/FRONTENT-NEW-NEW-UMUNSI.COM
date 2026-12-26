@@ -21,14 +21,18 @@ interface ArticleContentProps {
 
 const AD_CLIENT = "ca-pub-3584259871242471";
 
+// All in-article units reuse the homepage slot — the same pattern
+// articlepaid uses (one live ad-unit ID repeated for every placement).
+// The previous per-position slot IDs never filled.
+const IN_CONTENT_SLOT = "5694241340";
 const IN_CONTENT_ADS: Array<{ afterParagraph: number; slot: string }> = [
-  { afterParagraph: 2, slot: "6173432779" },
-  { afterParagraph: 4, slot: "8544566354" },
-  { afterParagraph: 6, slot: "7231484683" },
-  { afterParagraph: 8, slot: "5119226585" },
+  { afterParagraph: 2, slot: IN_CONTENT_SLOT },
+  { afterParagraph: 4, slot: IN_CONTENT_SLOT },
+  { afterParagraph: 6, slot: IN_CONTENT_SLOT },
+  { afterParagraph: 8, slot: IN_CONTENT_SLOT },
 ];
 
-const END_AD_SLOT = "1008591184";
+const END_AD_SLOT = IN_CONTENT_SLOT;
 
 // Adsterra Native Banner, shown after the third paragraph.
 const NATIVE_AD_KEY = "533b579a4ffcc3c134a9961c1a434570";
@@ -71,7 +75,7 @@ function cleanResizableImages(html: string): string {
 function adInsMarkup(slot: string): string {
   // Same markup articlepaid uses: a plain responsive unit written straight
   // into the article HTML, so Google sees it at first paint.
-  return `<div data-umunsi-ad="1" style="display:block;text-align:center;margin:1.5rem 0;"><ins class="adsbygoogle" style="display:block;width:100%;" data-ad-client="${AD_CLIENT}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
+  return `<div data-umunsi-ad="1" style="display:block;text-align:center;margin:1.5rem 0;"><ins class="adsbygoogle" style="display:block" data-ad-client="${AD_CLIENT}" data-ad-slot="${slot}" data-ad-format="auto" data-full-width-responsive="true"></ins></div>`;
 }
 
 function injectAdsIntoHtml(html: string): string {
