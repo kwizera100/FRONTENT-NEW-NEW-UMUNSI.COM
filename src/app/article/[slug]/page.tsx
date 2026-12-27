@@ -13,6 +13,7 @@ import { AuthorAvatar } from "@/components/article/AuthorAvatar";
 import { SponsorBanner } from "@/components/article/SponsorBanner";
 import { ArticlePaywall } from "@/components/article/ArticlePaywall";
 import { CommentSection } from "@/components/article/CommentSection";
+import { InFeedAd } from "@/components/ads/InFeedAd";
 import { ArtistBanner } from "@/components/music/ArtistBanner";
 import { formatDate, formatTimeAgo, normalizeMediaUrl } from "@/lib/utils";
 import Link from "next/link";
@@ -217,6 +218,8 @@ export default async function ArticlePage({ params, searchParams }: Props) {
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl sm:rounded-2xl mb-6 sm:mb-8">
                 <SmartImage src={coverImage} alt={post.title} fill sizes="(max-width: 1024px) 100vw, 66vw" className="object-cover object-top" />
               </div>
+
+              <InFeedAd adConfig={(mappedPost as any).adConfig} isPremium={(mappedPost as any).isPremium} className="mb-6 sm:mb-8" />
 
               <ShareBar title={post.title} slug={post.slug} />
 
