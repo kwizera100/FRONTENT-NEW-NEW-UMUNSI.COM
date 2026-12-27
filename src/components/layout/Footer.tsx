@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Shield, FileText, Phone } from "lucide-react";
+import { Shield, FileText, Phone, Rss, Map } from "lucide-react";
 import { AdSenseInline } from "@/components/ads/AdSenseInline";
 
 export function Footer() {
@@ -50,6 +50,16 @@ export function Footer() {
                 <Link href="/terms" className="hover:text-[#e5b60d] transition-colors">
                   Terms of Use
                 </Link>
+              </li>
+              <li>
+                <a href="/rss.xml" className="hover:text-[#e5b60d] transition-colors inline-flex items-center gap-2">
+                  <Rss className="w-4 h-4 text-[#e5b60d]" /> RSS Feed
+                </a>
+              </li>
+              <li>
+                <a href="/sitemap.xml" className="hover:text-[#e5b60d] transition-colors inline-flex items-center gap-2">
+                  <Map className="w-4 h-4 text-[#e5b60d]" /> Sitemap
+                </a>
               </li>
               <li className="flex items-center gap-2">
                 <Shield className="w-4 h-4 text-[#e5b60d]" />
