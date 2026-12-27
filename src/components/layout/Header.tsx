@@ -131,39 +131,6 @@ export function Header({ categories = [] }: { categories?: HeaderCategory[] }) {
             </a>
           </div>
 
-          {/* Desktop nav */}
-          <nav className="hidden xl:flex items-center gap-1">
-            {mainNav.map((item) => (
-              <Link
-                key={item.slug || "home"}
-                href={item.slug ? `/category/${item.slug}` : "/"}
-                className="px-3 py-2 text-sm font-bold text-gray-800 hover:text-[#e5b60d] transition-colors uppercase tracking-wide"
-              >
-                {item.name}
-              </Link>
-            ))}
-            {categories.length > 0 && (
-              <div className="relative group">
-                <button className="px-3 py-2 text-sm font-bold text-gray-800 hover:text-[#e5b60d] transition-colors uppercase tracking-wide flex items-center gap-1">
-                  Ibindi <ChevronDown className="w-4 h-4" />
-                </button>
-                <div className="absolute top-full left-0 bg-white shadow-xl border border-gray-100 rounded-xl min-w-[200px] py-2 hidden group-hover:block">
-                  {categories
-                    .filter((c) => !mainNav.some((n) => n.slug === c.slug))
-                    .map((cat) => (
-                      <Link
-                        key={cat.id}
-                        href={`/category/${cat.slug}`}
-                        className="block px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-[#e5b60d]/10 hover:text-[#e5b60d]"
-                      >
-                        {cat.name}
-                      </Link>
-                    ))}
-                </div>
-              </div>
-            )}
-          </nav>
-
           {/* Actions */}
           <div className="flex items-center gap-2">
             {/* Subscribe / Premium */}
@@ -272,6 +239,39 @@ export function Header({ categories = [] }: { categories?: HeaderCategory[] }) {
           </div>
         )}
       </div>
+
+      {/* Desktop nav ? own row so brand logos never overlap the links */}
+      <nav className="hidden xl:flex items-center justify-center gap-1 border-t border-gray-100 px-8 h-12">
+        {mainNav.map((item) => (
+          <Link
+            key={item.slug || "home"}
+            href={item.slug ? `/category/${item.slug}` : "/"}
+            className="px-3 py-2 text-sm font-bold text-gray-800 hover:text-[#e5b60d] transition-colors uppercase tracking-wide"
+          >
+            {item.name}
+          </Link>
+        ))}
+        {categories.length > 0 && (
+          <div className="relative group">
+            <button className="px-3 py-2 text-sm font-bold text-gray-800 hover:text-[#e5b60d] transition-colors uppercase tracking-wide flex items-center gap-1">
+              Ibindi <ChevronDown className="w-4 h-4" />
+            </button>
+            <div className="absolute top-full left-0 bg-white shadow-xl border border-gray-100 rounded-xl min-w-[200px] py-2 hidden group-hover:block">
+              {categories
+                .filter((c) => !mainNav.some((n) => n.slug === c.slug))
+                .map((cat) => (
+                  <Link
+                    key={cat.id}
+                    href={`/category/${cat.slug}`}
+                    className="block px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-[#e5b60d]/10 hover:text-[#e5b60d]"
+                  >
+                    {cat.name}
+                  </Link>
+                ))}
+            </div>
+          </div>
+        )}
+      </nav>
 
       {/* Mobile menu */}
       {isOpen && (
