@@ -536,6 +536,53 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
     }
   };
 
+  const TAG_STOPWORDS = new Set((
+    "the and for are was were with from this that these those have has had not but all can will would could should your you their they them his her its our out one two new get got make made said say says like been also about into over after before between under when where which who what how more most other some such only own same very just than then there here now"
+    + " na mu ku kwa muri kuri kuva kuba niba ariko kandi cyangwa ubwo kuko none uko aho iyo icyo iki icya ubu ibi birya kiri aba bose rero nyamara ngo nkuko kubera ivyo ibyo uwo buri bwose byose kimwe uwo nyine gutyo byamera abo izo iyi uyu iryo irya"
+  ).split(" "));
+
+  const generateAutoTags = (): string[] => {
+    const html = editorRef.current?.innerHTML || content || "";
+    const bodyText = html.replace(/<[^>]+>/g, " ").replace(/&[a-zA-Z#0-9]+;/g, " ");
+    const freq = new Map<string, number>();
+    const bodyWords = bodyText.toLowerCase().match(/[a-zA-ZÀ-ÿ]{5,}/g) || [];
+    for (const w of bodyWords) {
+      if (!TAG_STOPWORDS.has(w)) freq.set(w, (freq.get(w) || 0) + 1);
+    }
+
+    const picked: string[] = [];
+    const push = (raw: string) => {
+      const t = raw.trim().replace(/\s+/g, " ");
+      if (t.length < 3) return;
+      if (picked.length >= 6) return;
+      if (picked.some((x) => x.toLowerCase() === t.toLowerCase())) return;
+      picked.push(t.charAt(0).toUpperCase() + t.slice(1));
+    };
+
+    apiCategories
+      .filter((c) => categoryIds.includes(c.slug) || categoryIds.includes(c.id))
+      .forEach((c) => push(c.name));
+
+    for (const w of (title || "").match(/[a-zA-ZÀ-ÿ]{5,}/g) || []) {
+      if (!TAG_STOPWORDS.has(w.toLowerCase())) push(w);
+    }
+    for (const w of (excerpt || "").match(/[a-zA-ZÀ-ÿ]{5,}/g) || []) {
+      if (!TAG_STOPWORDS.has(w.toLowerCase())) push(w);
+    }
+    Array.from(freq.entries()).sort((a, b) => b[1] - a[1]).slice(0, 40).forEach(([w]) => push(w));
+
+    return picked;
+  };
+
+  const autoTagsToSix = (base: string[]): string[] => {
+    const out = [...base];
+    for (const t of generateAutoTags()) {
+      if (out.length >= 6) break;
+      if (!out.some((x) => x.toLowerCase() === t.toLowerCase())) out.push(t);
+    }
+    return out;
+  };
+
   const addAuthor = (name?: string) => {
     const value = (name || authorInput).trim();
     if (value && !authors.includes(value)) {
@@ -715,6 +762,8 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
       const selectedCategories = apiCategories.filter((c) => categoryIds.includes(c.slug) || categoryIds.includes(c.id));
       const mainCategory = selectedCategories[0];
       const coCategories = selectedCategories.slice(1).map((c) => c.id);
+      const finalTags = autoTagsToSix(tags);
+      if (finalTags.length !== tags.length) setTags(finalTags);
       const body = {
         title: title.trim(),
         excerpt: excerpt.trim(),
@@ -726,7 +775,7 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
         publishedAt: publish ? new Date().toISOString() : undefined,
         isFeatured: featured,
         isPremium,
-        tags: tags.length > 0 ? tags : undefined,
+        tags: finalTags.length > 0 ? finalTags : undefined,
         adConfig: { showAdsense, showAdsterra, sponsorName, sponsorUrl },
         articlePayment: { requirePayment, price: articlePrice },
         coAuthors: authors.length > 0 ? authors : [],
@@ -1264,9 +1313,19 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
           </div>
 
           <div className="p-5">
-            <label className="text-sm font-bold text-ink-700 mb-3 block">
-              Tags (Keywords)
-            </label>
+            <div className="flex items-center justify-between mb-3">
+              <label className="text-sm font-bold text-ink-700">
+                Tags (Keywords)
+              </label>
+              <button
+                onClick={() => setTags(autoTagsToSix(tags))}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-50 text-brand-700 text-xs font-bold hover:bg-brand-100 transition-colors"
+                title="Auto-generate tags from the article"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                Auto
+              </button>
+            </div>
             <div className="flex gap-2 mb-3">
               <input
                 type="text"
