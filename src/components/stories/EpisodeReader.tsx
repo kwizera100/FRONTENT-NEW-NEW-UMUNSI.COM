@@ -6,6 +6,7 @@ import { ArrowLeft, ChevronLeft, ChevronRight, Lock } from "lucide-react";
 import { storiesFetch, storyTokenKey, type Story, type StoryEpisode } from "@/lib/stories";
 import { rwf } from "@/lib/d2f";
 import { UnlockBox } from "@/components/stories/UnlockBox";
+import { StoryComments } from "@/components/stories/StoryComments";
 
 export function EpisodeReader({ slug, position }: { slug: string; position: number }) {
   const [story, setStory] = useState<Story | null>(null);
@@ -92,6 +93,7 @@ export function EpisodeReader({ slug, position }: { slug: string; position: numb
                   </p>
                 ))}
               </div>
+            <StoryComments slug={slug} episodeId={episode.id} />
             </article>
           ) : (
             <p className="py-20 text-center text-sm text-gray-400">Loading…</p>
