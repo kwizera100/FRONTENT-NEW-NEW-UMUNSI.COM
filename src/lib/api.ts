@@ -166,6 +166,7 @@ export function mapApiPost(post: ApiPost) {
     },
     media: [],
     coCategoryIds: post.coCategoryIds || [],
+    coAuthors: Array.isArray(post.coAuthors) ? post.coAuthors : [],
     isPremium: Boolean(post.isPremium),
     isLocked: Boolean((post as any).isLocked),
     adConfig: (post as any).adConfig || null,

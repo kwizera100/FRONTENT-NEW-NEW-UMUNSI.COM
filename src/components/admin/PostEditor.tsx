@@ -122,7 +122,7 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
   const [mediaCaptionInput, setMediaCaptionInput] = useState("");
   const [mediaUrlInput, setMediaUrlInput] = useState("");
   const [mediaStep, setMediaStep] = useState<"choose" | "upload" | "url" | "caption" | "youtube" | "library" | "link">("choose");
-  const [authors, setAuthors] = useState<string[]>(initialPost?.authors || []);
+  const [authors, setAuthors] = useState<string[]>(initialPost?.authors || (initialPost as any)?.coAuthors || []);
   const [authorInput, setAuthorInput] = useState("");
   const [systemUsers, setSystemUsers] = useState<{ id: string; name: string; email: string; role?: string }[]>([]);
   const [selectedAuthorId, setSelectedAuthorId] = useState<string>(initialPost?.authorId || "");
@@ -729,7 +729,7 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
         tags: tags.length > 0 ? tags : undefined,
         adConfig: { showAdsense, showAdsterra, sponsorName, sponsorUrl },
         articlePayment: { requirePayment, price: articlePrice },
-        authors: authors.length > 0 ? authors : undefined,
+        coAuthors: authors.length > 0 ? authors : [],
         authorId: selectedAuthorId || undefined,
       };
 
@@ -974,23 +974,31 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
         <div className="space-y-5">
           <div className="p-5">
             <label className="text-sm font-bold text-ink-700 mb-3 block">
-              Categories (hold Ctrl / Cmd to select more than one)
+              Categories ? tap to select one or more
             </label>
-            <select
-              multiple
-              value={categoryIds}
-              onChange={(e) => {
-                const options = Array.from(e.target.selectedOptions).map((o) => o.value);
-                setCategoryIds(options);
-              }}
-              className="w-full px-4 py-2.5 rounded-xl border border-ink-200 focus:border-brand-500 outline-none font-semibold text-sm min-h-[120px]"
-            >
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.slug}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-wrap gap-2">
+              {categories.map((cat) => {
+                const active = categoryIds.includes(cat.slug);
+                return (
+                  <button
+                    type="button"
+                    key={cat.id}
+                    onClick={() =>
+                      setCategoryIds(
+                        active ? categoryIds.filter((x) => x !== cat.slug) : [...categoryIds, cat.slug]
+                      )
+                    }
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold border transition-colors ${
+                      active
+                        ? "bg-brand-500 border-brand-500 text-white"
+                        : "bg-ink-50 border-ink-200 text-ink-600 hover:border-brand-500"
+                    }`}
+                  >
+                    {cat.name}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <div className="p-5">
