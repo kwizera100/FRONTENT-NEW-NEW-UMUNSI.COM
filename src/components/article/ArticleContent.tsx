@@ -55,6 +55,36 @@ const IN_CONTENT_ADS: Array<{ afterParagraph: number; markup: string }> = [
     markup:
       '<ins class="adsbygoogle" style="display:block" data-ad-format="fluid" data-ad-layout-key="-6t+ed+2i-1n-4w" data-ad-client="' + AD_CLIENT + '" data-ad-slot="4751456032"></ins>',
   },
+  {
+    afterParagraph: 13,
+    markup:
+      '<ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="' + AD_CLIENT + '" data-ad-slot="3553236074"></ins>',
+  },
+  {
+    afterParagraph: 15,
+    markup:
+      '<ins class="adsbygoogle" style="display:block" data-ad-client="' + AD_CLIENT + '" data-ad-slot="3248470975" data-ad-format="auto" data-full-width-responsive="true"></ins>',
+  },
+  {
+    afterParagraph: 17,
+    markup:
+      '<ins class="adsbygoogle" style="display:block" data-ad-format="fluid" data-ad-layout-key="-6t+ed+2i-1n-4w" data-ad-client="' + AD_CLIENT + '" data-ad-slot="8470520835"></ins>',
+  },
+  {
+    afterParagraph: 19,
+    markup:
+      '<ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="' + AD_CLIENT + '" data-ad-slot="3218194158"></ins>',
+  },
+  {
+    afterParagraph: 21,
+    markup:
+      '<ins class="adsbygoogle" style="display:block" data-ad-client="' + AD_CLIENT + '" data-ad-slot="9430735946" data-ad-format="auto" data-full-width-responsive="true"></ins>',
+  },
+  {
+    afterParagraph: 23,
+    markup:
+      '<ins class="adsbygoogle" style="display:block; text-align:center;" data-ad-layout="in-article" data-ad-format="fluid" data-ad-client="' + AD_CLIENT + '" data-ad-slot="4369980953"></ins>',
+  },
 ];
 
 const END_AD_MARKUP =
