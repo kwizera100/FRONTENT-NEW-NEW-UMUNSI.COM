@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter, Poppins } from "next/font/google";
 import Script from "next/script";
 import { GlobalAdScripts } from "@/components/GlobalAdScripts";
+import { AdsterraSocialBar } from "@/components/ads/AdsterraSocialBar";
 import { PremiumSync } from "@/components/PremiumSync";
 import "./globals.css";
 
@@ -77,6 +78,7 @@ export default function RootLayout({
         {children}
         <PremiumSync />
         <GlobalAdScripts />
+        <AdsterraSocialBar />
         <Script
           src="https://www.googletagmanager.com/gtag/js?id=G-1SYPN08WNW"
           strategy="afterInteractive"
