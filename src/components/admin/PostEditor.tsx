@@ -348,6 +348,102 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
     }
   }, [initialPost]);
 
+  // ---- Autosave: never lose an article in progress ----
+  const draftKey = `umunsi_postdraft_${mode === "edit" && postId ? postId : "new"}`;
+  const draftAppliedRef = useRef(false);
+  const suppressAutosaveRef = useRef(false);
+  const latestDraftRef = useRef<string>("");
+  const [draftNotice, setDraftNotice] = useState<string | null>(null);
+  const [lastDraftSave, setLastDraftSave] = useState<number | null>(null);
+
+  const applyDraft = () => {
+    if (draftAppliedRef.current) return;
+    draftAppliedRef.current = true;
+    try {
+      const raw = localStorage.getItem(draftKey);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (!d || (!d.title && !d.content)) return;
+      setTitle(d.title ?? "");
+      setExcerpt(d.excerpt ?? "");
+      if (d.content) {
+        setContent(d.content);
+        if (editorRef.current) editorRef.current.innerHTML = d.content;
+      }
+      if (Array.isArray(d.categoryIds)) setCategoryIds(d.categoryIds);
+      if (typeof d.featured === "boolean") setFeatured(d.featured);
+      if (d.coverImage) setCoverImage(d.coverImage);
+      if (Array.isArray(d.tags)) setTags(d.tags);
+      if (typeof d.isPremium === "boolean") setIsPremium(d.isPremium);
+      if (typeof d.showAdsense === "boolean") setShowAdsense(d.showAdsense);
+      if (typeof d.showAdsterra === "boolean") setShowAdsterra(d.showAdsterra);
+      if (d.sponsorName) setSponsorName(d.sponsorName);
+      if (d.sponsorUrl) setSponsorUrl(d.sponsorUrl);
+      if (typeof d.articlePrice === "number") setArticlePrice(d.articlePrice);
+      if (typeof d.requirePayment === "boolean") setRequirePayment(d.requirePayment);
+      if (Array.isArray(d.authors)) setAuthors(d.authors);
+      if (d.selectedAuthorId) setSelectedAuthorId(d.selectedAuthorId);
+      setDraftNotice(`Draft restored from ${new Date(d.savedAt || 0).toLocaleString()}.`);
+    } catch {}
+  };
+
+  const discardDraft = () => {
+    try { localStorage.removeItem(draftKey); } catch {}
+    setDraftNotice(null);
+  };
+
+  // Create mode has no initialPost ? restore on mount. Edit mode restores
+  // right after the server values land in the effect above.
+  useEffect(() => { applyDraft(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (initialPost) applyDraft(); }, [initialPost]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Persist the draft on every change (debounced) and flush on unmount so
+  // navigating away never loses work.
+  useEffect(() => {
+    const snapshot = {
+      title, excerpt, content, categoryIds, featured, coverImage, tags,
+      isPremium, showAdsense, showAdsterra, sponsorName, sponsorUrl,
+      articlePrice, requirePayment, authors, selectedAuthorId,
+      savedAt: Date.now(),
+    };
+    latestDraftRef.current = JSON.stringify(snapshot);
+    if (!draftAppliedRef.current || suppressAutosaveRef.current) return;
+    const t = setTimeout(() => {
+      try {
+        if (snapshot.title || snapshot.content) {
+          localStorage.setItem(draftKey, JSON.stringify(snapshot));
+          setLastDraftSave(Date.now());
+        }
+      } catch {}
+    }, 800);
+    return () => {
+      clearTimeout(t);
+      try {
+        if (!suppressAutosaveRef.current && (snapshot.title || snapshot.content)) {
+          localStorage.setItem(draftKey, JSON.stringify(snapshot));
+        }
+      } catch {}
+    };
+  }, [title, excerpt, content, categoryIds, featured, coverImage, tags, isPremium, showAdsense, showAdsterra, sponsorName, sponsorUrl, articlePrice, requirePayment, authors, selectedAuthorId, draftKey]);
+
+  // Flush on tab close / hard navigation.
+  useEffect(() => {
+    const flush = () => {
+      try {
+        if (!suppressAutosaveRef.current && latestDraftRef.current) {
+          localStorage.setItem(draftKey, latestDraftRef.current);
+        }
+      } catch {}
+    };
+    window.addEventListener("pagehide", flush);
+    window.addEventListener("beforeunload", flush);
+    return () => {
+      window.removeEventListener("pagehide", flush);
+      window.removeEventListener("beforeunload", flush);
+    };
+  }, [draftKey]);
+
+
   useEffect(() => {
     const token = localStorage.getItem("umunsi_admin_token");
     const loadCategories = async () => {
@@ -659,6 +755,10 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
       }
 
       const data = await res.json();
+      if (res.ok) {
+        suppressAutosaveRef.current = true;
+        try { localStorage.removeItem(draftKey); } catch {}
+      }
       if (!res.ok) {
         setSaveError(data.error || "Failed to save article.");
       } else if (onSave) {
@@ -696,7 +796,9 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
           </div>
         </div>
         <div className="flex items-center gap-2 w-full sm:w-auto">
-
+          <span className="text-xs font-semibold text-ink-400">
+            {lastDraftSave ? `Auto-saved ${new Date(lastDraftSave).toLocaleTimeString()}` : "Auto-save on"}
+          </span>
         </div>
       </div>
 
@@ -709,6 +811,13 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
       {saveError && (
         <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl text-sm font-semibold">
           {saveError}
+        </div>
+      )}
+
+      {draftNotice && (
+        <div className="bg-blue-50 border border-blue-200 text-blue-800 px-4 py-3 rounded-xl text-sm font-semibold flex items-center justify-between gap-3">
+          <span>{draftNotice} Your work auto-saves as you type ? safe to leave and come back.</span>
+          <button type="button" onClick={discardDraft} className="text-xs font-black underline whitespace-nowrap">Discard draft</button>
         </div>
       )}
 
