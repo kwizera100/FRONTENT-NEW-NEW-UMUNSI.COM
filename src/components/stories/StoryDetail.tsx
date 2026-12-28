@@ -36,7 +36,7 @@ export function StoryDetail({ slug }: { slug: string }) {
   }
 
   const episodes = story.episodes || [];
-  const firstEp = episodes[0];
+  const firstEp = episodes.find((e) => e.isFree) ?? episodes[0];
   const hasLocked = story.priceRwf > 0 && episodes.some((e) => !e.isFree);
 
   return (
