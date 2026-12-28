@@ -134,6 +134,12 @@ function cleanResizableImages(html: string): string {
   );
 }
 
+function fixEmbedReferrer(html: string): string {
+  // YouTube/etc. embeds fail (error 153) when the page's Referrer-Policy
+  // strips the Referer; give each iframe a policy that sends the origin.
+  return html.replace(/<iframe\b(?![^>]*referrerpolicy)/gi, '<iframe referrerpolicy="strict-origin-when-cross-origin" ');
+}
+
 function injectAdsIntoHtml(html: string): string {
   // Write <ins> units directly into the article markup after the chosen
   // paragraphs and at the end — identical to how articlepaid renders them.
@@ -155,7 +161,7 @@ function injectAdsIntoHtml(html: string): string {
 
 function preprocessArticleHtml(html: string): string {
   const decoded = decodeHtmlEntities(html);
-  return cleanResizableImages(convertImageUrlsToHtml(decoded));
+  return fixEmbedReferrer(cleanResizableImages(convertImageUrlsToHtml(decoded)));
 }
 
 
