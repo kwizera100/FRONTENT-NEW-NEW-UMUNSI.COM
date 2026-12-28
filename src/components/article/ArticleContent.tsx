@@ -297,7 +297,7 @@ export function ArticleContent({ html, isPremium, adConfig, postId }: ArticleCon
         [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2 [&_ul]:text-gray-800
         [&_a]:text-[#e5b60d] [&_a]:font-semibold [&_a]:underline [&_a]:hover:text-[#c9a00c]
         [&_.video-wrapper]:my-8 [&_.video-wrapper]:rounded-xl [&_.video-wrapper]:overflow-hidden
-        [&_iframe]:border-0 [&_iframe]:w-full [&_iframe]:h-full
+        [&_iframe]:border-0 [&_iframe]:w-full [&_iframe]:h-full [&_iframe]:aspect-video
         [&_.umunsi-resizable-img]:!resize-none [&_.umunsi-resizable-img]:!border-0 [&_.umunsi-resizable-img]:!overflow-visible [&_.umunsi-resizable-img]:!block [&_.umunsi-resizable-img]:my-6
         [&_.umunsi-tip-card]:my-6 [&_.umunsi-tip-card]:!mx-0 [&_.umunsi-tip-card]:w-full [&_.umunsi-tip-card]:flex [&_.umunsi-tip-card]:items-center [&_.umunsi-tip-card]:justify-between [&_.umunsi-tip-card]:gap-4 [&_.umunsi-tip-card]:flex-wrap [&_.umunsi-tip-card]:p-4 [&_.umunsi-tip-card]:border-2 [&_.umunsi-tip-card]:border-[#e5b60d] [&_.umunsi-tip-card]:rounded-2xl [&_.umunsi-tip-card]:bg-gradient-to-br [&_.umunsi-tip-card]:from-amber-50 [&_.umunsi-tip-card]:to-white
         [&_.umunsi-tip-left]:flex [&_.umunsi-tip-left]:items-center [&_.umunsi-tip-left]:gap-3
