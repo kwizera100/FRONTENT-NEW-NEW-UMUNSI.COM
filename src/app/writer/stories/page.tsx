@@ -5,13 +5,16 @@ import { useRouter } from "next/navigation";
 import {
   Banknote,
   BookOpen,
+  Camera,
   Check,
   ImagePlus,
+  KeyRound,
   Loader2,
   LogOut,
   Plus,
   RefreshCcw,
   Trash2,
+  User,
   Users,
   X,
 } from "lucide-react";
@@ -24,6 +27,7 @@ const USER_KEY = "umunsi_writer_user";
 
 interface Buyer { id: string; phone: string; amount: number; paidAt: string }
 interface Sale { id: string; story: string; phone: string; amount: number; paidAt: string }
+interface WriterProfile { id?: string; firstName?: string; lastName?: string; username?: string; email?: string; avatar?: string; bio?: string }
 
 export default function WriterStoriesPage() {
   const router = useRouter();
@@ -33,6 +37,10 @@ export default function WriterStoriesPage() {
   const [episodes, setEpisodes] = useState<StoryEpisode[]>([]);
   const [buyers, setBuyers] = useState<Buyer[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
+  const [profile, setProfile] = useState<WriterProfile | null>(null);
+  const [editProfile, setEditProfile] = useState(false);
+  const [profileEdit, setProfileEdit] = useState({ firstName: "", bio: "", password: "", newPassword: "" });
+  const avatarRef = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -69,13 +77,22 @@ export default function WriterStoriesPage() {
     setSales(d.sales || []);
   }, []);
 
+  const loadProfile = useCallback(async (t: string) => {
+    const res = await fetch("/api/auth/profile", { headers: { Authorization: `Bearer ${t}` } });
+    const d = await res.json();
+    const u: WriterProfile = d.user || d.data || d;
+    setProfile(u);
+    setProfileEdit((f) => ({ ...f, firstName: u.firstName || "", bio: u.bio || "" }));
+  }, []);
+
   useEffect(() => {
     const stored = localStorage.getItem(TOKEN_KEY);
     if (!stored) { router.push("/writer/login"); return; }
     setToken(stored);
     load(stored).catch(() => router.push("/writer/login"));
     loadSales(stored).catch(() => {});
-  }, [router, load, loadSales]);
+    loadProfile(stored).catch(() => {});
+  }, [router, load, loadSales, loadProfile]);
 
   const say = (m: string) => { setMsg(m); setError(""); setTimeout(() => setMsg(""), 4000); };
   const fail = (e: unknown) => setError(e instanceof D2fError || e instanceof Error ? e.message : "Failed");
@@ -222,6 +239,44 @@ export default function WriterStoriesPage() {
     } catch (e) { fail(e); }
   };
 
+  const saveProfile = async () => {
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ firstName: profileEdit.firstName.trim() || undefined, bio: profileEdit.bio }),
+      });
+      const d = await res.json();
+      if (!res.ok || d.success === false) throw new Error(d.error || d.message || "Could not save profile");
+      if (profileEdit.password && profileEdit.newPassword) {
+        const r2 = await fetch("/api/auth/change-password", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ currentPassword: profileEdit.password, newPassword: profileEdit.newPassword }),
+        });
+        const d2 = await r2.json();
+        if (!r2.ok || d2.success === false) throw new Error(d2.error || d2.message || "Password change failed");
+        setProfileEdit((f) => ({ ...f, password: "", newPassword: "" }));
+      }
+      await loadProfile(token);
+      setEditProfile(false);
+      say("Profile saved");
+    } catch (e) { fail(e); } finally { setBusy(false); }
+  };
+
+  const uploadAvatar = async (file: File) => {
+    try {
+      const fd = new FormData();
+      fd.append("avatar", file);
+      const res = await fetch("/api/auth/avatar", { method: "POST", headers: { Authorization: `Bearer ${token}` }, body: fd });
+      const d = await res.json();
+      if (!res.ok || d.success === false) throw new Error(d.error || "Photo upload failed");
+      await loadProfile(token);
+      say("Photo updated");
+    } catch (e) { fail(e); }
+  };
+
   const selectStory = async (s: Story) => {
     setSelected(s);
     setError("");
@@ -249,6 +304,55 @@ export default function WriterStoriesPage() {
 
         {msg && <p className="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm text-emerald-800 flex items-center gap-2"><Check className="w-4 h-4" />{msg}</p>}
         {error && <p className="mt-3 rounded-xl bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">{error}</p>}
+
+        {/* My account */}
+        <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-4">
+          <div className="flex items-center justify-between gap-3 flex-wrap">
+            <div className="flex items-center gap-3 min-w-0">
+              <button type="button" onClick={() => avatarRef.current?.click()} title="Change photo" className="relative w-14 h-14 rounded-2xl overflow-hidden bg-emerald-100 flex items-center justify-center shrink-0 group">
+                {profile?.avatar ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={profile.avatar} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  <User className="w-7 h-7 text-emerald-700" />
+                )}
+                <span className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center"><Camera className="w-5 h-5 text-white" /></span>
+              </button>
+              <input ref={avatarRef} type="file" accept="image/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) uploadAvatar(f); e.target.value = ""; }} />
+              <div className="min-w-0">
+                <p className="font-black text-gray-900 truncate">{profile?.firstName || user.firstName || user.username || "Writer"} {profile?.lastName || ""}</p>
+                <p className="text-xs text-gray-500 truncate">{profile?.username ? `@${profile.username}` : ""}{profile?.email ? ` · ${profile.email}` : ""}</p>
+                {profile?.bio && <p className="mt-0.5 text-xs text-gray-400 line-clamp-1">{profile.bio}</p>}
+              </div>
+            </div>
+            <button type="button" onClick={() => setEditProfile(!editProfile)} className={secondaryButton}>{editProfile ? "Close" : "Edit profile"}</button>
+          </div>
+          {editProfile && (
+            <div className="mt-4 grid sm:grid-cols-2 gap-3 border-t border-gray-100 pt-4">
+              <div>
+                <label className={labelClass}>Pen name</label>
+                <input className={inputClass} value={profileEdit.firstName} onChange={(e) => setProfileEdit({ ...profileEdit, firstName: e.target.value })} maxLength={100} />
+              </div>
+              <div>
+                <label className={labelClass}>Bio — shown on your author page</label>
+                <input className={inputClass} value={profileEdit.bio} onChange={(e) => setProfileEdit({ ...profileEdit, bio: e.target.value })} maxLength={500} placeholder="A short line about you" />
+              </div>
+              <div>
+                <label className={labelClass}>Current password (only to change it)</label>
+                <input className={inputClass} type="password" value={profileEdit.password} onChange={(e) => setProfileEdit({ ...profileEdit, password: e.target.value })} autoComplete="current-password" />
+              </div>
+              <div>
+                <label className={labelClass}>New password (6+ chars)</label>
+                <input className={inputClass} type="password" minLength={6} value={profileEdit.newPassword} onChange={(e) => setProfileEdit({ ...profileEdit, newPassword: e.target.value })} autoComplete="new-password" />
+              </div>
+              <div className="sm:col-span-2">
+                <button onClick={saveProfile} disabled={busy} className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-2.5 text-sm flex items-center justify-center gap-2">
+                  {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />} Save profile
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
 
         <div className="mt-6 grid lg:grid-cols-2 gap-6">
           {/* Left: create + list */}
