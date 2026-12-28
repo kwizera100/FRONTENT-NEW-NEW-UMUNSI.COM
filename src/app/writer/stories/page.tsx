@@ -23,6 +23,7 @@ const TOKEN_KEY = "umunsi_writer_token";
 const USER_KEY = "umunsi_writer_user";
 
 interface Buyer { id: string; phone: string; amount: number; paidAt: string }
+interface Sale { id: string; story: string; phone: string; amount: number; paidAt: string }
 
 export default function WriterStoriesPage() {
   const router = useRouter();
@@ -31,6 +32,7 @@ export default function WriterStoriesPage() {
   const [selected, setSelected] = useState<Story | null>(null);
   const [episodes, setEpisodes] = useState<StoryEpisode[]>([]);
   const [buyers, setBuyers] = useState<Buyer[]>([]);
+  const [sales, setSales] = useState<Sale[]>([]);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -62,12 +64,18 @@ export default function WriterStoriesPage() {
     setBuyers(d.buyers || []);
   }, []);
 
+  const loadSales = useCallback(async (t: string) => {
+    const d = await storiesFetch<{ sales: Sale[] }>(`/writer/sales`, { token: t });
+    setSales(d.sales || []);
+  }, []);
+
   useEffect(() => {
     const stored = localStorage.getItem(TOKEN_KEY);
     if (!stored) { router.push("/writer/login"); return; }
     setToken(stored);
     load(stored).catch(() => router.push("/writer/login"));
-  }, [router, load]);
+    loadSales(stored).catch(() => {});
+  }, [router, load, loadSales]);
 
   const say = (m: string) => { setMsg(m); setError(""); setTimeout(() => setMsg(""), 4000); };
   const fail = (e: unknown) => setError(e instanceof D2fError || e instanceof Error ? e.message : "Failed");
@@ -498,6 +506,37 @@ export default function WriterStoriesPage() {
             </section>
           </div>
         </div>
+
+        {/* Payments — every sale across all stories */}
+        <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-bold text-gray-900 flex items-center gap-2"><Banknote className="w-5 h-5 text-emerald-600" /> Payments</h2>
+            <p className="text-xs text-gray-500">{sales.length} {sales.length === 1 ? "payment" : "payments"} · total earned {rwf(sales.reduce((t, s) => t + s.amount, 0))}</p>
+          </div>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="text-left text-[11px] uppercase tracking-wide text-gray-400 border-b border-gray-100">
+                  <th className="py-2 pr-3 font-bold">Story</th>
+                  <th className="py-2 pr-3 font-bold">Number used</th>
+                  <th className="py-2 pr-3 font-bold">Paid</th>
+                  <th className="py-2 font-bold">When</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-gray-100">
+                {sales.map((b) => (
+                  <tr key={b.id}>
+                    <td className="py-2 pr-3 font-semibold text-gray-900">{b.story || "—"}</td>
+                    <td className="py-2 pr-3 font-mono text-gray-800">{b.phone}</td>
+                    <td className="py-2 pr-3 font-bold text-emerald-700">{rwf(b.amount)}</td>
+                    <td className="py-2 text-[11px] text-gray-400 whitespace-nowrap">{formatDateTime(b.paidAt)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {sales.length === 0 && <p className="py-4 text-sm text-gray-400 text-center">No payments yet — sales will appear here the moment a reader pays.</p>}
+          </div>
+        </section>
       </div>
     </div>
   );

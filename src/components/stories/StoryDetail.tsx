@@ -63,7 +63,7 @@ export function StoryDetail({ slug }: { slug: string }) {
           </div>
           <div className="mt-2 space-y-1 text-sm text-gray-600">
             <p className="flex items-center gap-2"><Feather className="w-4 h-4 text-emerald-600" /><span className="text-gray-400 w-16">Writer</span>{story.writer || "Michou"}</p>
-            <p className="flex items-center gap-2"><ListVideo className="w-4 h-4 text-emerald-600" /><span className="text-gray-400 w-16">Episodes</span>{episodes.length > 1 ? episodes.length : "Full story"}</p>
+            <p className="flex items-center gap-2"><ListVideo className="w-4 h-4 text-emerald-600" /><span className="text-gray-400 w-16">Episodes</span>{episodes.length > 1 ? episodes.length : (episodes[0] && episodes[0].position > 1 ? `EP ${episodes[0].position}` : "Full story")}</p>
             {story.place && (
               <p className="flex items-center gap-2"><MapPin className="w-4 h-4 text-emerald-600" /><span className="text-gray-400 w-16">Place</span>{story.place}</p>
             )}
