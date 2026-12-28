@@ -1,6 +1,11 @@
 import { normalizeArticleMediaUrls, normalizeMediaUrl, slugify } from "@/lib/utils";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL || "https://api.umunsi.com/api";
+// Server renders talk to the backend on localhost — no Cloudflare hop, so a
+// transient edge failure can't turn an article into a 404. Browsers keep using
+// the public API host.
+const API_BASE = typeof window === "undefined"
+  ? (process.env.INTERNAL_API_URL || "http://127.0.0.1:3000/api")
+  : (process.env.NEXT_PUBLIC_API_URL || "https://api.umunsi.com/api");
 
 const HEADERS: HeadersInit = {
   "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
