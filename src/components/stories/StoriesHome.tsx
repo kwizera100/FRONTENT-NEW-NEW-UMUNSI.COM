@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Bell, BookOpen, Feather, Ghost, Heart, Home, ListVideo, Lock, MapPin, ScrollText, Search, UserRound, Users } from "lucide-react";
+import { ArrowLeft, BookOpen, Feather, Ghost, Heart, Home, ListVideo, Lock, MapPin, ScrollText, Search, UserRound, Users } from "lucide-react";
 import { storiesFetch, type Story } from "@/lib/stories";
 import { rwf } from "@/lib/d2f";
 import { ShareStory } from "@/components/stories/ShareStory";
@@ -20,8 +20,10 @@ export const categoryMeta = (id: string | undefined) =>
 
 export function StoriesHome() {
   const [stories, setStories] = useState<Story[] | null>(null);
+  const [writerIn, setWriterIn] = useState(false);
   const [cat, setCat] = useState<string | null>(null);
 
+  useEffect(() => { setWriterIn(!!localStorage.getItem("umunsi_writer_token")); }, []);
   useEffect(() => {
     storiesFetch<{ stories: Story[] }>("/public")
       .then((d) => setStories(d.stories || []))
@@ -47,7 +49,9 @@ export function StoriesHome() {
               <p className="text-[10px] font-semibold tracking-[0.2em] text-emerald-700 uppercase">The Story Teller</p>
             </div>
           </div>
-          <Bell className="w-5 h-5 text-gray-400" />
+          <Link href="/writer" className="flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-black text-emerald-700 hover:bg-emerald-100">
+            <UserRound className="w-3.5 h-3.5" /> {writerIn ? "My panel" : "Log in"}
+          </Link>
         </header>
 
         <main className="flex-1 px-4 pb-6">
@@ -191,7 +195,7 @@ export function StoriesHome() {
             { href: "/", label: "Home", icon: Home },
             { href: "/stories", label: "Stories", icon: BookOpen, active: true },
             { href: "/search", label: "Search", icon: Search },
-            { href: "/artist", label: "Profile", icon: UserRound },
+            { href: "/writer", label: "Profile", icon: UserRound },
           ].map((item) => (
             <Link key={item.label} href={item.href} className={`flex flex-col items-center gap-0.5 py-1 ${item.active ? "text-emerald-600" : "text-gray-400"}`}>
               <item.icon className="w-5 h-5" />
