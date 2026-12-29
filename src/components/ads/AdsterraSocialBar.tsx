@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 
 const EXCLUDED = /^\/(admin|writer|dashboard|artist|stories)(\/|$)/;
 const TAG =
-  '<script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/14/5e33e80096b0f155e2c9370fe7ed66c8"></script>';
+  '<script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/14/8bbdaf0eb5f4fa429c2183dbad47a65a"></script>';
 
 export function AdsterraSocialBar() {
   const pathname = usePathname();
