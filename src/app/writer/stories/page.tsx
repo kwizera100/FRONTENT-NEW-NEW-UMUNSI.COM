@@ -47,8 +47,8 @@ export default function WriterStoriesPage() {
   const [coverPct, setCoverPct] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const [form, setForm] = useState({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", storyBody: "", bodyEp: 1, firstFree: true, epCount: 2, category: "URUKUNDO", published: true, storyType: "EPISODES" as "EPISODES" | "FULL" });
-  const [epForm, setEpForm] = useState({ title: "", body: "", isFree: false });
+  const [form, setForm] = useState({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", storyBody: "", bodyEp: 1, firstFree: false, epCount: 2, category: "URUKUNDO", published: true, storyType: "EPISODES" as "EPISODES" | "FULL" });
+  const [epForm, setEpForm] = useState({ title: "", body: "", isFree: false, position: "" });
   const [editingEp, setEditingEp] = useState<string | null>(null);
   const [epEdit, setEpEdit] = useState({ title: "", body: "", isFree: false });
   const [editingStory, setEditingStory] = useState(false);
@@ -132,7 +132,7 @@ export default function WriterStoriesPage() {
       }
       const fresh = await storiesFetch<{ stories: Story[] }>("/writer", { token });
       setStories(fresh.stories || []);
-      setForm({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", storyBody: "", bodyEp: 1, firstFree: true, epCount: 2, category: "URUKUNDO", published: true, storyType: "EPISODES" });
+      setForm({ title: "", writer: "Michou", place: "", description: "", priceRwf: "500", coverImage: "", storyBody: "", bodyEp: 1, firstFree: false, epCount: 2, category: "URUKUNDO", published: true, storyType: "EPISODES" });
       setSelected(d.story);
       await loadEpisodes(token, d.story.id);
       await loadBuyers(token, d.story.id);
@@ -214,8 +214,11 @@ export default function WriterStoriesPage() {
     if (!selected) return;
     setBusy(true);
     try {
-      await storiesFetch(`/writer/${selected.id}/episodes`, { method: "POST", token, body: epForm });
-      setEpForm({ title: "", body: "", isFree: false });
+      const payload: Record<string, unknown> = { title: epForm.title, body: epForm.body, isFree: epForm.isFree };
+      const pos = parseInt(epForm.position, 10);
+      if (Number.isInteger(pos)) payload.position = pos;
+      await storiesFetch(`/writer/${selected.id}/episodes`, { method: "POST", token, body: payload });
+      setEpForm({ title: "", body: "", isFree: false, position: "" });
       await loadEpisodes(token, selected.id);
       await load(token);
       say("Episode added");
@@ -563,7 +566,7 @@ export default function WriterStoriesPage() {
                           <span className="w-8 h-8 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center text-xs font-black shrink-0">{ep.position}</span>
                           <div className="flex-1 min-w-0">
                             <p className="text-sm font-semibold text-gray-900">{ep.title || `Episode ${ep.position}`}</p>
-                            <p className="text-[11px] text-gray-400">{ep.isFree ? "Free" : "Paid"} · {(ep.body || "").length} chars</p>
+                            <p className="text-[11px] text-gray-400">{ep.isFree ? "Free" : "Paid"} · {(ep.body || "").length ? `${(ep.body || "").length} chars` : "empty — hidden from readers"}</p>
                           </div>
                           <button onClick={() => { setEditingEp(ep.id); setEpEdit({ title: ep.title, body: ep.body || "", isFree: ep.isFree }); }} className="text-xs font-semibold text-emerald-700 px-2 py-1 rounded-lg hover:bg-emerald-50">Edit</button>
                           <button onClick={() => deleteEpisode(ep.id)} className="p-1.5 text-red-400 hover:bg-red-50 rounded-lg"><Trash2 className="w-4 h-4" /></button>
@@ -573,7 +576,12 @@ export default function WriterStoriesPage() {
                   ))}
 
                   <div className="rounded-xl border-2 border-dashed border-gray-200 p-3 space-y-2">
-                    <p className="text-xs font-black tracking-widest text-gray-500 uppercase flex items-center gap-1"><Plus className="w-3.5 h-3.5" /> Add episode {episodes.length + 1}</p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="text-xs font-black tracking-widest text-gray-500 uppercase flex items-center gap-1"><Plus className="w-3.5 h-3.5" /> Add episode</p>
+                      <label className="flex items-center gap-1.5 text-[11px] font-semibold text-gray-500">as EP
+                        <input type="number" min={1} max={10} value={epForm.position} onChange={(e) => setEpForm({ ...epForm, position: e.target.value })} placeholder={String((episodes.length ? Math.max(...episodes.map((x) => x.position)) : 0) + 1)} className="w-14 rounded-lg border border-gray-200 px-2 py-1 text-center text-xs" />
+                      </label>
+                    </div>
                     <input className={inputClass} value={epForm.title} onChange={(e) => setEpForm({ ...epForm, title: e.target.value })} placeholder="Episode title" />
                     <textarea className={inputClass} rows={6} value={epForm.body} onChange={(e) => setEpForm({ ...epForm, body: e.target.value })} placeholder="Write the episode here… (blank line between paragraphs)" />
                     <label className="flex items-center gap-2 text-xs font-semibold text-gray-600">
