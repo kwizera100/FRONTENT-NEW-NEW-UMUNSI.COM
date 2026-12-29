@@ -136,7 +136,10 @@ function mapAuthorName(author: ApiPost["author"]): string {
 }
 
 export function mapApiPost(post: ApiPost) {
-  const rawImage = post.featuredImage || (post as any).image || (post as any).cover || (post as any).thumbnail || null;
+  // Posts with no cover: reuse the first image inside the article body
+  // instead of the generic fallback (a real photo beats a placeholder).
+  const contentImage = (post.content || "").match(/<img[^>]+src=["']([^"']+)["']/i)?.[1] || null;
+  const rawImage = post.featuredImage || (post as any).image || (post as any).cover || (post as any).thumbnail || contentImage;
   return {
     id: post.id,
     slug: post.slug,
