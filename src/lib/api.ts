@@ -136,9 +136,11 @@ function mapAuthorName(author: ApiPost["author"]): string {
 }
 
 export function mapApiPost(post: ApiPost) {
-  // Posts with no cover: reuse the first image inside the article body
-  // instead of the generic fallback (a real photo beats a placeholder).
-  const contentImage = (post.content || "").match(/<img[^>]+src=["']([^"']+)["']/i)?.[1] || null;
+  // Posts with no cover: reuse the first REAL image inside the article body
+  // (skip dead old-WordPress wp-content URLs — those files were never migrated).
+  const contentImage = Array.from((post.content || "").matchAll(/<img[^>]+src=["']([^"']+)["']/gi))
+    .map((m) => m[1])
+    .find((u) => u && !/wp-content\//i.test(u) && !/^(null|undefined|nan)$/i.test(u)) || null;
   const rawImage = post.featuredImage || (post as any).image || (post as any).cover || (post as any).thumbnail || contentImage;
   return {
     id: post.id,

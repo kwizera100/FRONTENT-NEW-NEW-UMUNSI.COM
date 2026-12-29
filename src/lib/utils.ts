@@ -30,10 +30,9 @@ export function normalizeMediaUrl(url: string | null | undefined) {
     if (/^https?:\/\/(?!api\.)umunsi\.com\/uploads\/media\//i.test(trimmed)) {
       return trimmed.replace(/^https?:\/\/umunsi\.com/i, MEDIA_ASSET_BASE);
     }
-    // Old WordPress wp-content URLs: the files still live on the API host —
-    // rewrite the domain so the real article images render again.
+    // Old WordPress wp-content URLs are gone (never migrated) — fall back
     if (/^https?:\/\/(?!api\.)umunsi\.com\/wp-content\//i.test(trimmed)) {
-      return trimmed.replace(/^https?:\/\/(www\.)?umunsi\.com/i, MEDIA_ASSET_BASE);
+      return DEFAULT_IMAGE_FALLBACK;
     }
     return trimmed;
   }
