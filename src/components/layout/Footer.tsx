@@ -102,6 +102,37 @@ export function Footer() {
         </div>
       </div>
 
+      {/* Our Partners */}
+      <div className="border-t border-white/10">
+        <div className="px-4 sm:px-6 lg:px-8 py-10">
+          <div className="flex items-center justify-center gap-4 mb-9">
+            <span className="h-px w-16 sm:w-28 bg-gradient-to-r from-transparent to-[#e5b60d]/60" />
+            <h4 className="text-[#e5b60d] font-bold tracking-[0.3em] text-xs sm:text-sm text-center">OUR PARTNERS</h4>
+            <span className="h-px w-16 sm:w-28 bg-gradient-to-l from-transparent to-[#e5b60d]/60" />
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-14">
+            <img
+              src="/images/partners/uwa-social.png"
+              alt="Uwa Social App"
+              className="h-12 sm:h-14 w-auto object-contain opacity-75 grayscale-[35%] hover:opacity-100 hover:grayscale-0 hover:scale-105 transition-all duration-300"
+              loading="lazy"
+            />
+            <img
+              src="/images/partners/el-classico-beach.png"
+              alt="El Classico Beach — Chez West"
+              className="h-16 sm:h-20 w-auto object-contain opacity-75 grayscale-[35%] hover:opacity-100 hover:grayscale-0 hover:scale-105 transition-all duration-300"
+              loading="lazy"
+            />
+            <img
+              src="/images/partners/zero-six-cakes.png"
+              alt="Zero Six Cakes Bakery"
+              className="h-16 sm:h-20 w-auto object-contain opacity-75 grayscale-[35%] hover:opacity-100 hover:grayscale-0 hover:scale-105 transition-all duration-300"
+              loading="lazy"
+            />
+          </div>
+        </div>
+      </div>
+
       {/* Bottom bar */}
       <div className="border-t border-white/10">
         <div className="px-4 sm:px-6 lg:px-8 py-5 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-white/50">
