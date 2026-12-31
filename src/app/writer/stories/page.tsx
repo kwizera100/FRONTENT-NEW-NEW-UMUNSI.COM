@@ -16,6 +16,7 @@ import {
   Trash2,
   User,
   Users,
+  Wallet,
   X,
 } from "lucide-react";
 import { D2fError, d2fUpload, rwf, formatDateTime } from "@/lib/d2f";
@@ -37,6 +38,13 @@ export default function WriterStoriesPage() {
   const [episodes, setEpisodes] = useState<StoryEpisode[]>([]);
   const [buyers, setBuyers] = useState<Buyer[]>([]);
   const [sales, setSales] = useState<Sale[]>([]);
+  const [balance, setBalance] = useState<{ unlocks: number; gross: number; commission: number; net: number; pendingWithdrawals: number; paidOut: number; available: number } | null>(null);
+  const [withdrawals, setWithdrawals] = useState<{ id: string; phone: string; accountName: string; amount: number; status: string; note: string; requestedAt: string }[]>([]);
+  const [wdOpen, setWdOpen] = useState(false);
+  const [wd, setWd] = useState({ msisdn: "", accountName: "", amount: "" });
+  const [wdStage, setWdStage] = useState<"form" | "code" | "confirm">("form");
+  const [wdCode, setWdCode] = useState("");
+  const [wdSentTo, setWdSentTo] = useState("");
   const [profile, setProfile] = useState<WriterProfile | null>(null);
   const [editProfile, setEditProfile] = useState(false);
   const [profileEdit, setProfileEdit] = useState({ firstName: "", bio: "", password: "", newPassword: "" });
@@ -77,6 +85,12 @@ export default function WriterStoriesPage() {
     setSales(d.sales || []);
   }, []);
 
+  const loadBalance = useCallback(async (t: string) => {
+    const d = await storiesFetch<{ balance: NonNullable<typeof balance>; withdrawals: typeof withdrawals }>("/writer/balance", { token: t });
+    setBalance(d.balance || null);
+    setWithdrawals(d.withdrawals || []);
+  }, []);
+
   const loadProfile = useCallback(async (t: string) => {
     const res = await fetch("/api/auth/profile", { headers: { Authorization: `Bearer ${t}` } });
     const d = await res.json();
@@ -91,8 +105,9 @@ export default function WriterStoriesPage() {
     setToken(stored);
     load(stored).catch(() => router.push("/writer/login"));
     loadSales(stored).catch(() => {});
+    loadBalance(stored).catch(() => {});
     loadProfile(stored).catch(() => {});
-  }, [router, load, loadSales, loadProfile]);
+  }, [router, load, loadSales, loadBalance, loadProfile]);
 
   const say = (m: string) => { setMsg(m); setError(""); setTimeout(() => setMsg(""), 4000); };
   const fail = (e: unknown) => setError(e instanceof D2fError || e instanceof Error ? e.message : "Failed");
@@ -280,6 +295,33 @@ export default function WriterStoriesPage() {
     } catch (e) { fail(e); }
   };
 
+  const requestWithdrawCode = async () => {
+    setBusy(true);
+    try {
+      const d = await storiesFetch<{ sentTo: string }>("/writer/withdraw/code", {
+        method: "POST",
+        token,
+        body: { msisdn: wd.msisdn, accountName: wd.accountName, amount: parseInt(wd.amount, 10) },
+      });
+      setWdSentTo(d.sentTo || "your email");
+      setWdStage("code");
+      say(`Code sent to ${d.sentTo}`);
+    } catch (e) { fail(e); } finally { setBusy(false); }
+  };
+
+  const confirmWithdraw = async () => {
+    setBusy(true);
+    try {
+      const d = await storiesFetch<{ message?: string }>("/writer/withdraw", { method: "POST", token, body: { code: wdCode } });
+      say(d.message || "Withdrawal requested");
+      setWdOpen(false);
+      setWdStage("form");
+      setWd({ msisdn: "", accountName: "", amount: "" });
+      setWdCode("");
+      await loadBalance(token);
+    } catch (e) { fail(e); } finally { setBusy(false); }
+  };
+
   const selectStory = async (s: Story) => {
     setSelected(s);
     setError("");
@@ -307,6 +349,87 @@ export default function WriterStoriesPage() {
 
         {msg && <p className="mt-3 rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-2 text-sm text-emerald-800 flex items-center gap-2"><Check className="w-4 h-4" />{msg}</p>}
         {error && <p className="mt-3 rounded-xl bg-red-50 border border-red-200 px-4 py-2 text-sm text-red-700">{error}</p>}
+
+        {/* Earnings & withdraw */}
+        <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0"><Wallet className="w-5 h-5" /></span>
+              <div>
+                <h2 className="font-bold text-gray-900">Earnings</h2>
+                <p className="text-[11px] text-gray-400">You keep 90% of every unlock · earned {rwf(balance?.net ?? 0)}{balance?.pendingWithdrawals ? ` · ${rwf(balance.pendingWithdrawals)} pending` : ""}</p>
+              </div>
+            </div>
+            <div className="flex items-center gap-3">
+              <p className="text-lg font-black text-emerald-700">{rwf(balance?.available ?? 0)} <span className="text-[11px] font-semibold text-gray-400">available</span></p>
+              <button onClick={() => setWdOpen((o) => !o)} disabled={!balance?.available} className="rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold px-4 py-2 text-sm">Withdraw</button>
+            </div>
+          </div>
+
+          {wdOpen && (
+            <div className="mt-4 rounded-xl border border-emerald-100 bg-emerald-50/40 p-3 space-y-3">
+              {wdStage === "form" && (
+                <>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className={labelClass}>Mobile money number</label>
+                      <input className={inputClass} inputMode="numeric" placeholder="0788123456 or 0732123456" value={wd.msisdn} onChange={(e) => setWd({ ...wd, msisdn: e.target.value })} />
+                    </div>
+                    <div>
+                      <label className={labelClass}>Name on the account</label>
+                      <input className={inputClass} placeholder="Full name" value={wd.accountName} onChange={(e) => setWd({ ...wd, accountName: e.target.value })} />
+                    </div>
+                  </div>
+                  <div>
+                    <label className={labelClass}>Amount (RWF)</label>
+                    <div className="flex gap-2">
+                      <input className={inputClass} type="number" min={1} placeholder={String(balance?.available ?? 0)} value={wd.amount} onChange={(e) => setWd({ ...wd, amount: e.target.value })} />
+                      <button type="button" onClick={() => setWd({ ...wd, amount: String(balance?.available ?? 0) })} className={secondaryButton}>Max</button>
+                    </div>
+                  </div>
+                  <button onClick={requestWithdrawCode} disabled={busy} className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-2.5 text-sm">
+                    {busy ? "Sending code…" : "Get verification code"}
+                  </button>
+                </>
+              )}
+              {wdStage === "code" && (
+                <>
+                  <p className="text-xs text-gray-500">A 6-digit code was sent to <b>{wdSentTo}</b>. Enter it to continue.</p>
+                  <input className={inputClass + " tracking-[0.4em] text-center font-mono"} inputMode="numeric" maxLength={6} placeholder="000000" value={wdCode} onChange={(e) => setWdCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
+                  <div className="flex gap-2">
+                    <button onClick={() => setWdStage("confirm")} disabled={wdCode.length !== 6} className="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-2.5 text-sm">Continue</button>
+                    <button onClick={requestWithdrawCode} disabled={busy} className={secondaryButton}>Resend</button>
+                  </div>
+                </>
+              )}
+              {wdStage === "confirm" && (
+                <div className="space-y-3">
+                  <div className="rounded-xl bg-white border border-emerald-100 p-3 text-sm">
+                    <p>Send <b className="text-emerald-700">{rwf(parseInt(wd.amount, 10) || 0)}</b> to <b className="font-mono">{wd.msisdn}</b></p>
+                    <p className="text-xs text-gray-500 mt-1">Account name: {wd.accountName}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <button onClick={confirmWithdraw} disabled={busy} className="flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold py-2.5 text-sm">{busy ? "Sending…" : "Withdraw"}</button>
+                    <button onClick={() => setWdStage("code")} className={secondaryButton}>Back</button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {withdrawals.length > 0 && (
+            <div className="mt-3 divide-y divide-gray-100">
+              {withdrawals.map((w) => (
+                <div key={w.id} className="py-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+                  <span className="font-bold text-gray-900">{rwf(w.amount)}</span>
+                  <span className="font-mono text-gray-600 text-xs">{w.phone}</span>
+                  <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${w.status === "PAID" ? "bg-emerald-50 text-emerald-700" : w.status === "PENDING" ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-600"}`}>{w.status}</span>
+                  <span className="text-[11px] text-gray-400">{formatDateTime(w.requestedAt)}</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
 
         {/* My account */}
         <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-4">

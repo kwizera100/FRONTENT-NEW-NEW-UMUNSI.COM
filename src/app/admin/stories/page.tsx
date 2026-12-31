@@ -12,9 +12,10 @@ import {
   Plus,
   RefreshCcw,
   Trash2,
+  Wallet,
   X,
 } from "lucide-react";
-import { ADMIN_TOKEN_KEY, D2fError, d2fUpload, rwf } from "@/lib/d2f";
+import { ADMIN_TOKEN_KEY, D2fError, d2fUpload, rwf, formatDateTime } from "@/lib/d2f";
 import { storiesFetch, type Story, type StoryEpisode } from "@/lib/stories";
 import { inputClass, labelClass, secondaryButton } from "@/components/music/D2fForms";
 
@@ -24,6 +25,7 @@ export default function AdminStoriesPage() {
   const [stories, setStories] = useState<Story[]>([]);
   const [selected, setSelected] = useState<Story | null>(null);
   const [episodes, setEpisodes] = useState<StoryEpisode[]>([]);
+  const [wdList, setWdList] = useState<{ id: string; amount: number; msisdn: string; accountName: string; status: string; note: string | null; requestedAt: string; user?: { firstName?: string; lastName?: string; username?: string; email?: string } }[]>([]);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -45,13 +47,19 @@ export default function AdminStoriesPage() {
     setEpisodes(d.episodes || []);
   }, []);
 
+  const loadWd = useCallback(async (t: string) => {
+    const d = await storiesFetch<{ withdrawals: typeof wdList }>("/admin/withdrawals", { token: t });
+    setWdList(d.withdrawals || []);
+  }, []);
+
   useEffect(() => {
     const stored = localStorage.getItem(ADMIN_TOKEN_KEY);
     const user = JSON.parse(localStorage.getItem("umunsi_admin_user") || "{}");
     if (!stored || user.role !== "ADMIN") { router.push("/admin/login"); return; }
     setToken(stored);
     load(stored).catch(() => setError("Could not load stories."));
-  }, [router, load]);
+    loadWd(stored).catch(() => {});
+  }, [router, load, loadWd]);
 
   const say = (m: string) => { setMsg(m); setError(""); setTimeout(() => setMsg(""), 4000); };
   const fail = (e: unknown) => setError(e instanceof D2fError || e instanceof Error ? e.message : "Failed");
@@ -134,6 +142,25 @@ export default function AdminStoriesPage() {
       if (selected) await loadEpisodes(token, selected.id);
       say("Episode saved");
     } catch (e) { fail(e); }
+  };
+
+  const resolveWd = async (id: string, status: "PAID" | "REJECTED") => {
+    const note = status === "REJECTED" ? (prompt("Reason for rejecting?", "") || "") : "";
+    if (status === "REJECTED" && !note) return;
+    try {
+      await storiesFetch(`/admin/withdrawals/${id}`, { method: "PUT", token, body: { status, note } });
+      await loadWd(token);
+      say(status === "PAID" ? "Marked as paid" : "Rejected - balance released to the writer");
+    } catch (e) { fail(e); }
+  };
+
+  const payWd = async (id: string) => {
+    setBusy(true);
+    try {
+      const d = await storiesFetch<{ message?: string }>(`/admin/withdrawals/${id}/pay`, { method: "PUT", token });
+      say(d.message || "Payout sent");
+      await loadWd(token);
+    } catch (e) { fail(e); } finally { setBusy(false); }
   };
 
   const deleteEpisode = async (id: string) => {
@@ -329,8 +356,31 @@ export default function AdminStoriesPage() {
             </div>
           )}
         </section>
+
+        {/* Withdrawal requests */}
+        <section className="mt-6 rounded-2xl border border-gray-200 bg-white p-4">
+          <h2 className="font-bold text-gray-900 flex items-center gap-2"><Wallet className="w-5 h-5 text-emerald-600" /> Withdrawal requests</h2>
+          <div className="mt-3 divide-y divide-gray-100">
+            {wdList.map((w) => (
+              <div key={w.id} className="py-3 flex flex-wrap items-center gap-3 text-sm">
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold text-gray-900">{rwf(w.amount)} <span className="text-gray-400 font-semibold">to</span> <span className="font-mono">{w.msisdn}</span></p>
+                  <p className="text-xs text-gray-500 truncate">{w.accountName} · {w.user?.firstName || w.user?.username || w.user?.email || "writer"} · {formatDateTime(w.requestedAt)}{w.note ? ` · ${w.note}` : ""}</p>
+                </div>
+                <span className={`text-[10px] font-black px-2 py-0.5 rounded-full ${w.status === "PAID" ? "bg-emerald-50 text-emerald-700" : w.status === "PENDING" ? "bg-amber-50 text-amber-700" : "bg-red-50 text-red-600"}`}>{w.status}</span>
+                {w.status === "PENDING" && (
+                  <div className="flex gap-1.5">
+                    <button onClick={() => payWd(w.id)} disabled={busy} className="rounded-lg bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 disabled:opacity-50">Pay via MTN</button>
+                    <button onClick={() => resolveWd(w.id, "PAID")} className="rounded-lg border border-gray-200 text-xs font-semibold px-3 py-1.5 text-gray-600">Mark paid</button>
+                    <button onClick={() => resolveWd(w.id, "REJECTED")} className="rounded-lg border border-red-200 text-xs font-semibold px-3 py-1.5 text-red-500">Reject</button>
+                  </div>
+                )}
+              </div>
+            ))}
+            {wdList.length === 0 && <p className="py-3 text-sm text-gray-400">No withdrawal requests.</p>}
+          </div>
+        </section>
       </div>
     </div>
   );
 }
-
