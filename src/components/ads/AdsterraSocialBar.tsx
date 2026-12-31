@@ -1,13 +1,14 @@
-"use client";
+'use client';
 
-import { usePathname } from "next/navigation";
-
-const EXCLUDED = /^\/(admin|writer|dashboard|artist|stories)(\/|$)/;
-const TAG =
-  '<script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/14/8bbdaf0eb5f4fa429c2183dbad47a65a"></script>';
+import Script from 'next/script';
 
 export function AdsterraSocialBar() {
-  const pathname = usePathname();
-  if (EXCLUDED.test(pathname || "")) return null;
-  return <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: TAG }} />;
+  return (
+    <Script
+      id="social-bar"
+      src="https://bicea.org/14/8bbdaf0eb5f4fa429c2183dbad47a65a"
+      strategy="afterInteractive"
+      data-cfasync="false"
+    />
+  );
 }
