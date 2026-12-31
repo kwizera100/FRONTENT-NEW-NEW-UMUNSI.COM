@@ -18,18 +18,20 @@ function hasRealImage(post: { coverImage: string }): boolean {
   return post.coverImage !== DEFAULT_IMAGE_FALLBACK;
 }
 
-export default async function CategoryPage({ params }: { params: { slug: string } }) {
+export default async function CategoryPage({ params, searchParams }: { params: { slug: string }; searchParams?: { page?: string } }) {
+  const page = Math.max(1, parseInt(searchParams?.page || "1", 10) || 1);
   const [allCategories, categoryPosts] = await Promise.all([
     api.getCategories(),
-    api.getPostsByCategory(params.slug, 24),
+    api.getPostsByCategory(params.slug, 25, page),
   ]);
+  const hasNext = categoryPosts.length > 24;
 
   const categories = allCategories as ApiCategory[];
   const category = categories.find((c) => c.slug === params.slug && c.isActive);
 
   if (!category) notFound();
 
-  const mappedPosts = categoryPosts.map((p) => ({ ...mapApiPost(p), content: "" })).filter(hasRealImage);
+  const mappedPosts = categoryPosts.slice(0, 24).map((p) => ({ ...mapApiPost(p), content: "" })).filter(hasRealImage);
   const color = category.color || "#f43f5e";
 
   const isInkuru = params.slug === "inkuru-nyamukuru";
@@ -83,6 +85,24 @@ export default async function CategoryPage({ params }: { params: { slug: string 
         </section>
       )}
 
+
+      {(page > 1 || hasNext) && (
+        <nav className="px-4 sm:px-6 lg:px-8 pb-12">
+          <div className="flex items-center justify-center gap-3">
+            {page > 1 && (
+              <Link href={`/category/${params.slug}?page=${page - 1}`} className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border-2 border-gray-200 text-gray-700 font-bold hover:border-[#e5b60d] transition-colors">
+                &#8592; Ibanjirije
+              </Link>
+            )}
+            {page > 1 && <span className="text-sm font-bold text-gray-400">Paji {page}</span>}
+            {hasNext && (
+              <Link href={`/category/${params.slug}?page=${page + 1}`} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e5b60d] hover:bg-[#c9a00c] text-white font-bold transition-colors">
+                Soma izindi nkuru &#8594;
+              </Link>
+            )}
+          </div>
+        </nav>
+      )}
       <Footer />
     </>
   );

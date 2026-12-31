@@ -15,16 +15,20 @@ export default function SearchPage() {
   const [results, setResults] = useState<Post[]>([]);
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
 
   const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (query.length < 2) return;
     setLoading(true);
     try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(query)}`);
+      const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&page=1`);
       const data = await res.json();
       const posts = (data.posts || []).map(mapApiPost);
       setResults(posts);
+      setPage(1);
+      setTotalPages(data.pagination?.pages || 1);
       setSearched(true);
     } catch {
       setResults([]);
@@ -32,6 +36,18 @@ export default function SearchPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const loadPage = async (n: number) => {
+    setLoading(true);
+    try {
+      const res = await fetch(`/api/search?q=${encodeURIComponent(query)}&page=${n}`);
+      const data = await res.json();
+      setResults((data.posts || []).map(mapApiPost));
+      setPage(n);
+      setTotalPages(data.pagination?.pages || 1);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch {} finally { setLoading(false); }
   };
 
   return (
@@ -74,6 +90,21 @@ export default function SearchPage() {
             ) : (
               <div className="text-center py-20">
                 <p className="text-xl text-gray-400">Nta nkuru zabonetse. Ongera ushakishe n'ayandi magambo.</p>
+              </div>
+            )}
+            {totalPages > 1 && (
+              <div className="mt-8 flex items-center justify-center gap-3">
+                {page > 1 && (
+                  <button onClick={() => loadPage(page - 1)} className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border-2 border-gray-200 text-gray-700 font-bold hover:border-[#e5b60d] transition-colors">
+                    &#8592; Ibanjirije
+                  </button>
+                )}
+                <span className="text-sm font-bold text-gray-400">Paji {page} / {totalPages}</span>
+                {page < totalPages && (
+                  <button onClick={() => loadPage(page + 1)} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e5b60d] hover:bg-[#c9a00c] text-white font-bold transition-colors">
+                    Soma izindi nkuru &#8594;
+                  </button>
+                )}
               </div>
             )}
           </div>

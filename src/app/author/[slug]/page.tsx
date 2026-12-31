@@ -57,7 +57,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function AuthorPage({ params }: Props) {
+export default async function AuthorPage({ params, searchParams }: Props & { searchParams?: { page?: string } }) {
+  const page = Math.max(1, parseInt(searchParams?.page || "1", 10) || 1);
   const [author, categories] = await Promise.all([
     api.getAuthorByUsername(params.slug),
     api.getCategories(),
@@ -75,7 +76,7 @@ export default async function AuthorPage({ params }: Props) {
     // Try to fetch articles by this author slug even without profile
     let fallbackPosts: any[] = [];
     try {
-      const postsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://api.umunsi.com/api"}/posts?authorUsername=${encodeURIComponent(params.slug)}&status=PUBLISHED&limit=20`, {
+      const postsRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL || "https://api.umunsi.com/api"}/posts?authorUsername=${encodeURIComponent(params.slug)}&status=PUBLISHED&limit=21&page=${page}`, {
         headers: { "User-Agent": "Mozilla/5.0", Accept: "application/json" },
         next: { revalidate: 60 },
       });
@@ -85,7 +86,8 @@ export default async function AuthorPage({ params }: Props) {
       }
     } catch {}
 
-    const mappedFallback = fallbackPosts.map((p) => mapApiPost(p));
+    const hasNextFallback = fallbackPosts.length > 20;
+    const mappedFallback = fallbackPosts.slice(0, 20).map((p) => mapApiPost(p));
 
     return (
       <>
@@ -120,6 +122,22 @@ export default async function AuthorPage({ params }: Props) {
                 <p className="text-gray-500 text-center py-12">No articles found for this author.</p>
               )}
 
+
+              {(page > 1 || hasNextFallback) && (
+                <div className="mt-8 flex items-center justify-center gap-3">
+                  {page > 1 && (
+                    <Link href={`/author/${params.slug}?page=${page - 1}`} className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border-2 border-gray-200 text-gray-700 font-bold hover:border-[#e5b60d] transition-colors">
+                      &#8592; Ibanjirije
+                    </Link>
+                  )}
+                  {page > 1 && <span className="text-sm font-bold text-gray-400">Paji {page}</span>}
+                  {hasNextFallback && (
+                    <Link href={`/author/${params.slug}?page=${page + 1}`} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e5b60d] hover:bg-[#c9a00c] text-white font-bold transition-colors">
+                      Soma izindi nkuru &#8594;
+                    </Link>
+                  )}
+                </div>
+              )}
               <div className="mt-8 text-center">
                 <Link
                   href="/"
@@ -165,8 +183,9 @@ export default async function AuthorPage({ params }: Props) {
     ? (typeof rawSocial === "string" ? JSON.parse(rawSocial) : rawSocial)
     : {};
 
-  const posts = await api.getPostsByAuthor(author.id, 20);
-  const mappedPosts = posts.map((p) => mapApiPost(p));
+  const posts = await api.getPostsByAuthor(author.id, 21, page);
+  const hasNext = posts.length > 20;
+  const mappedPosts = posts.slice(0, 20).map((p) => mapApiPost(p));
 
   const memberSince = author.createdAt ? new Date(author.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long" }) : null;
   const articleCount = (author as any)._count?.posts ?? mappedPosts.length;
@@ -340,6 +359,22 @@ export default async function AuthorPage({ params }: Props) {
         </section>
       </main>
 
+      
+        {(page > 1 || hasNext) && (
+          <div className="mt-8 flex items-center justify-center gap-3">
+            {page > 1 && (
+              <Link href={`/author/${params.slug}?page=${page - 1}`} className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border-2 border-gray-200 text-gray-700 font-bold hover:border-[#e5b60d] transition-colors">
+                &#8592; Ibanjirije
+              </Link>
+            )}
+            {page > 1 && <span className="text-sm font-bold text-gray-400">Paji {page}</span>}
+            {hasNext && (
+              <Link href={`/author/${params.slug}?page=${page + 1}`} className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#e5b60d] hover:bg-[#c9a00c] text-white font-bold transition-colors">
+                Soma izindi nkuru &#8594;
+              </Link>
+            )}
+          </div>
+        )}
       <Footer />
     </>
   );

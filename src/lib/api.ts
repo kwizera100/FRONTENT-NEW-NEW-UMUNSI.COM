@@ -434,9 +434,9 @@ export const api = {
     }
   },
 
-  getPostsByAuthor: async (authorId: string, limit = 20): Promise<ApiPost[]> => {
+  getPostsByAuthor: async (authorId: string, limit = 20, page = 1): Promise<ApiPost[]> => {
     try {
-      const res = await fetchAPI<PostsResponse>("/posts", { status: "PUBLISHED", authorId, limit, sortBy: "publishedAt", sortOrder: "desc" });
+      const res = await fetchAPI<PostsResponse>("/posts", { status: "PUBLISHED", authorId, limit, page, sortBy: "publishedAt", sortOrder: "desc" });
       return (res as PostsResponse).data || [];
     } catch {
       return [];
