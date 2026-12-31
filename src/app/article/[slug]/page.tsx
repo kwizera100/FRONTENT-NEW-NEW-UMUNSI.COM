@@ -6,6 +6,7 @@ import { Footer } from "@/components/layout/Footer";
 import { ArticleCard } from "@/components/home/ArticleCard";
 import { SmartImage } from "@/components/home/SmartImage";
 import { ShareBar } from "@/components/article/ShareBar";
+import { FlyerImage } from "@/components/article/FlyerImage";
 import { ArticleContent } from "@/components/article/ArticleContent";
 import { ArticleViewTracker } from "@/components/article/ArticleViewTracker";
 import { AuthorCard } from "@/components/article/AuthorCard";
@@ -217,7 +218,7 @@ export default async function ArticlePage({ params, searchParams }: Props) {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 lg:gap-14">
             <div className="lg:col-span-2">
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl sm:rounded-2xl mb-6 sm:mb-8">
-                <SmartImage src={coverImage} alt={post.title} fill sizes="(max-width: 1024px) 100vw, 66vw" className="object-cover object-top" />
+                <FlyerImage src={coverImage} title={post.title} />
               </div>
 
               <InFeedAd adConfig={(mappedPost as any).adConfig} isPremium={(mappedPost as any).isPremium} className="mb-6 sm:mb-8" />
