@@ -67,16 +67,16 @@ async function buildFlyer(src: string, title: string): Promise<string> {
   x.shadowColor = "rgba(0,0,0,.55)";
   x.shadowBlur = 22;
   x.shadowOffsetY = 4;
-  x.drawImage(logo, W * 0.31 - lw / 2, 60, lw, lh);
+  x.drawImage(logo, 42, 46, lw, lh);
   x.shadowColor = "transparent";
   x.shadowBlur = 0;
   x.shadowOffsetY = 0;
 
   // bottom gradient so the headline reads like the E! flyer
   const g = x.createLinearGradient(0, H * 0.38, 0, H);
-  g.addColorStop(0, "rgba(0,0,0,0)");
-  g.addColorStop(0.62, "rgba(0,0,0,0.55)");
-  g.addColorStop(1, "rgba(0,0,0,0.88)");
+  g.addColorStop(0, "rgba(9,20,60,0)");
+  g.addColorStop(0.62, "rgba(9,20,60,0.6)");
+  g.addColorStop(1, "rgba(6,14,44,0.92)");
   x.fillStyle = g;
   x.fillRect(0, H * 0.38, W, H * 0.62);
 
