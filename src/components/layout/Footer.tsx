@@ -114,7 +114,7 @@ export function Footer() {
             <img
               src="/images/partners/uwa-social.png"
               alt="Uwa Social App"
-              className="h-12 sm:h-14 w-auto object-contain opacity-75 grayscale-[35%] hover:opacity-100 hover:grayscale-0 hover:scale-105 transition-all duration-300"
+              className="h-14 sm:h-16 w-auto object-contain opacity-75 grayscale-[35%] hover:opacity-100 hover:grayscale-0 hover:scale-105 transition-all duration-300"
               loading="lazy"
             />
             <img
