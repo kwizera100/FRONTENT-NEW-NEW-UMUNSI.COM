@@ -67,7 +67,7 @@ async function buildFlyer(src: string, title: string): Promise<string> {
   x.shadowColor = "rgba(0,0,0,.55)";
   x.shadowBlur = 22;
   x.shadowOffsetY = 4;
-  x.drawImage(logo, (W - lw) / 2, 60, lw, lh);
+  x.drawImage(logo, W * 0.31 - lw / 2, 60, lw, lh);
   x.shadowColor = "transparent";
   x.shadowBlur = 0;
   x.shadowOffsetY = 0;
