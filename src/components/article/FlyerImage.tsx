@@ -30,7 +30,14 @@ function wrapLines(ctx: CanvasRenderingContext2D, text: string, maxW: number) {
     }
   }
   if (line) lines.push(line);
-  return lines.slice(0, 4);
+  return lines.slice(0, 5);
+}
+
+// The featured image is the flyer's raw material — it must NOT carry the
+// watermark; only images inside the article body do (?clean=1 bypasses it).
+function cleanSrc(src: string) {
+  if (!/api\.umunsi\.com\/(api\/)?uploads\/media\//i.test(src)) return src;
+  return src + (src.includes("?") ? "&" : "?") + "clean=1";
 }
 
 async function buildFlyer(src: string, title: string): Promise<string> {
@@ -54,39 +61,33 @@ async function buildFlyer(src: string, title: string): Promise<string> {
   }
   x.drawImage(img, dx, dy, dw, dh);
 
-  // Umunsi "U" badge top-center with soft shadow
-  const lh = 170;
+  // Umunsi "U" badge top-center (where E! puts its logo), soft shadow
+  const lh = 180;
   const lw = lh * (logo.width / logo.height);
   x.shadowColor = "rgba(0,0,0,.55)";
   x.shadowBlur = 22;
   x.shadowOffsetY = 4;
-  x.drawImage(logo, (W - lw) / 2, 66, lw, lh);
+  x.drawImage(logo, (W - lw) / 2, 60, lw, lh);
   x.shadowColor = "transparent";
   x.shadowBlur = 0;
   x.shadowOffsetY = 0;
 
   // bottom gradient so the headline reads like the E! flyer
-  const g = x.createLinearGradient(0, H * 0.4, 0, H);
+  const g = x.createLinearGradient(0, H * 0.38, 0, H);
   g.addColorStop(0, "rgba(0,0,0,0)");
-  g.addColorStop(1, "rgba(0,0,0,0.9)");
+  g.addColorStop(0.62, "rgba(0,0,0,0.55)");
+  g.addColorStop(1, "rgba(0,0,0,0.88)");
   x.fillStyle = g;
-  x.fillRect(0, H * 0.4, W, H * 0.6);
+  x.fillRect(0, H * 0.38, W, H * 0.62);
 
-  // headline (uppercase, heavy, wrapped) + gold brand tag above it
-  x.font = "800 62px Arial, Helvetica, sans-serif";
-  const lines = wrapLines(x, title.toUpperCase(), W - 120);
-  const lhLine = 76;
-  const firstY = H - 126 - (lines.length - 1) * lhLine;
-
-  x.font = "800 40px Arial, Helvetica, sans-serif";
-  x.fillStyle = "#e5b60d";
-  x.fillText("UMUNSI.COM", 60, firstY - 64);
-
-  x.font = "800 62px Arial, Helvetica, sans-serif";
+  // headline only — title as-is (title case like E!), white, left-aligned
+  x.font = "600 58px Arial, Helvetica, sans-serif";
+  const lines = wrapLines(x, title, W - 140);
+  const lhLine = 72;
+  let y = H - 110 - (lines.length - 1) * lhLine;
   x.fillStyle = "#ffffff";
-  let y = firstY;
   for (const l of lines) {
-    x.fillText(l, 60, y);
+    x.fillText(l, 62, y);
     y += lhLine;
   }
 
@@ -97,13 +98,14 @@ export function FlyerImage({ src, title }: { src: string; title: string }) {
   const [open, setOpen] = useState(false);
   const [flyer, setFlyer] = useState<string | null>(null);
   const [err, setErr] = useState(false);
+  const raw = cleanSrc(src);
 
   const onClick = async () => {
     setOpen(true);
     setErr(false);
     if (!flyer) {
       try {
-        setFlyer(await buildFlyer(src, title));
+        setFlyer(await buildFlyer(raw, title));
       } catch {
         setErr(true);
       }
@@ -120,7 +122,7 @@ export function FlyerImage({ src, title }: { src: string; title: string }) {
         aria-label="Generate article flyer"
       >
         <SmartImage
-          src={src}
+          src={raw}
           alt={title}
           fill
           sizes="(max-width: 1024px) 100vw, 66vw"
