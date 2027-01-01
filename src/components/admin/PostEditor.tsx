@@ -771,7 +771,7 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
         categoryId: mainCategory ? mainCategory.id : categoryIds[0],
         coCategoryIds: coCategories,
         featuredImage: coverImage || undefined,
-        status: publish ? "PUBLISHED" : "DRAFT",
+        status: publish || (mode === "edit" && initialPost?.status === "PUBLISHED") ? "PUBLISHED" : "DRAFT",
         publishedAt: publish ? new Date().toISOString() : undefined,
         isFeatured: featured,
         isPremium,
@@ -1375,7 +1375,7 @@ export function PostEditor({ mode, postId, initialPost, onSave, onBack, publishL
                   className="px-6 py-3 bg-white border border-gray-200 hover:bg-gray-50 text-gray-800 font-bold rounded-xl transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
                 >
                   {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
-                  Save Draft
+                  {mode === "edit" && initialPost?.status === "PUBLISHED" ? "Save Changes" : "Save Draft"}
                 </button>
               )}
               {canRelease && (
