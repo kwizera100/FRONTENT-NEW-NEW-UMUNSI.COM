@@ -15,6 +15,7 @@ import { SponsorBanner } from "@/components/article/SponsorBanner";
 import { ArticlePaywall } from "@/components/article/ArticlePaywall";
 import { CommentSection } from "@/components/article/CommentSection";
 import { InFeedAd } from "@/components/ads/InFeedAd";
+import { AdSenseInline } from "@/components/ads/AdSenseInline";
 import { MultiplexAd } from "@/components/ads/MultiplexAd";
 import { ArtistBanner } from "@/components/music/ArtistBanner";
 import { formatDate, formatTimeAgo, normalizeMediaUrl } from "@/lib/utils";
@@ -282,20 +283,7 @@ export default async function ArticlePage({ params, searchParams }: Props) {
                 )}
               </div>
 
-              <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6 lg:sticky lg:top-24">
-                <h3 className="text-base sm:text-lg font-black text-gray-900 mb-4 sm:mb-5 font-display">Inkuru zizwi cyane</h3>
-                <div className="space-y-1">
-                  {popular.map((p, i) => (
-                    <Link key={p.id} href={`/article/${p.slug}`} className="group flex gap-3 items-start py-3 border-b border-gray-50 last:border-0">
-                      <span className="text-2xl font-black text-[#e5b60d]/30 group-hover:text-[#e5b60d] transition-colors leading-none w-7 shrink-0">{i + 1}</span>
-                      <div className="flex-1 min-w-0">
-                        <h4 className="font-semibold text-sm text-gray-800 group-hover:text-[#e5b60d] transition-colors line-clamp-2">{p.title}</h4>
-                        <span className="text-xs text-gray-400 mt-1 block">{formatTimeAgo(p.publishedAt)}</span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              </div>
+              <AdSenseInline slot="3166410619" className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6 lg:sticky lg:top-24" />
             </aside>
           </div>
         </div>

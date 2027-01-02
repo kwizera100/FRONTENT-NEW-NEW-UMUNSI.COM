@@ -11,6 +11,7 @@ import { HomepageViewTracker } from "@/components/article/HomepageViewTracker";
 import { ArtistBanner } from "@/components/music/ArtistBanner";
 import { MusicForSale } from "@/components/music/MusicForSale";
 import { LatestStories } from "@/components/stories/LatestStories";
+import { FluidAd } from "@/components/ads/FluidAd";
 
 // ISR: the homepage is served from the CDN cache and re-generated in the
 // background at most once a minute, instead of hitting the backend per visit.
@@ -134,13 +135,20 @@ export default async function HomePage() {
           }
 
           return (
-            <CategoryGridSection
-              key={cat.id}
-              title={cat.name}
-              slug={cat.slug}
-              color={cat.color}
-              posts={posts}
-            />
+            <div key={cat.id}>
+              {cat.slug.toLowerCase() === "inkuru-nyamukuru" && (
+                <FluidAd slot="2220160459" className="px-4 sm:px-6 lg:px-8 mt-6" />
+              )}
+              {cat.slug.toLowerCase() === "imikino" && (
+                <FluidAd slot="2328447993" inArticle className="px-4 sm:px-6 lg:px-8 mt-6" />
+              )}
+              <CategoryGridSection
+                title={cat.name}
+                slug={cat.slug}
+                color={cat.color}
+                posts={posts}
+              />
+            </div>
           );
         })}
       </main>
