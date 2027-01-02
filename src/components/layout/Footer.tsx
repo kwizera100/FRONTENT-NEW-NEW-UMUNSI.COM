@@ -42,6 +42,11 @@ export function Footer() {
             </h4>
             <ul className="space-y-3 text-sm text-white/70">
               <li>
+                <Link href="/about" className="hover:text-[#e5b60d] transition-colors">
+                  About Us
+                </Link>
+              </li>
+              <li>
                 <Link href="/privacy" className="hover:text-[#e5b60d] transition-colors">
                   Privacy Policy
                 </Link>
