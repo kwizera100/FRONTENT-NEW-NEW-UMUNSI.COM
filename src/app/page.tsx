@@ -12,6 +12,21 @@ import { ArtistBanner } from "@/components/music/ArtistBanner";
 import { MusicForSale } from "@/components/music/MusicForSale";
 import { LatestStories } from "@/components/stories/LatestStories";
 import { FluidAd } from "@/components/ads/FluidAd";
+import { AdSenseInline } from "@/components/ads/AdSenseInline";
+
+const AD_CLS = "px-4 sm:px-6 lg:px-8 mt-6";
+function sectionAd(slug: string) {
+  switch (slug.toLowerCase()) {
+    case "inkuru-nyamukuru": return <FluidAd slot="2220160459" className={AD_CLS} />;
+    case "imikino": return <FluidAd slot="2328447993" inArticle className={AD_CLS} />;
+    case "imyidagaduro": return <FluidAd slot="1398509708" className={AD_CLS} />;
+    case "ikoranabuhanga": return <FluidAd slot="8641952780" className={AD_CLS} />;
+    case "ubuzima": return <FluidAd slot="5664435650" inArticle className={AD_CLS} />;
+    case "hanze": return <FluidAd slot="5250124803" inArticle className={AD_CLS} />;
+    case "akazi": return <AdSenseInline slot="1773914224" className={AD_CLS} />;
+    default: return null;
+  }
+}
 
 // ISR: the homepage is served from the CDN cache and re-generated in the
 // background at most once a minute, instead of hitting the backend per visit.
@@ -118,11 +133,13 @@ export default async function HomePage() {
 
             if (amatangazoCat && amatangazoPosts.length > 0) {
               return (
-                <EntertainmentSection
-                  key={cat.id}
-                  entertainment={posts}
-                  amatangazo={amatangazoPosts}
-                />
+                <div key={cat.id}>
+                  {sectionAd(cat.slug)}
+                  <EntertainmentSection
+                    entertainment={posts}
+                    amatangazo={amatangazoPosts}
+                  />
+                </div>
               );
             }
           }
@@ -136,12 +153,7 @@ export default async function HomePage() {
 
           return (
             <div key={cat.id}>
-              {cat.slug.toLowerCase() === "inkuru-nyamukuru" && (
-                <FluidAd slot="2220160459" className="px-4 sm:px-6 lg:px-8 mt-6" />
-              )}
-              {cat.slug.toLowerCase() === "imikino" && (
-                <FluidAd slot="2328447993" inArticle className="px-4 sm:px-6 lg:px-8 mt-6" />
-              )}
+              {sectionAd(cat.slug)}
               <CategoryGridSection
                 title={cat.name}
                 slug={cat.slug}
