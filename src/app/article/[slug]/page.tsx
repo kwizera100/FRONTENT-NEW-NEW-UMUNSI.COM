@@ -282,10 +282,10 @@ export default async function ArticlePage({ params, searchParams }: Props) {
                 )}
               </div>
 
-              <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6 lg:sticky lg:top-24">
+              <div className="lg:sticky lg:top-24">
                 <ins
                   className="adsbygoogle"
-                  style={{ display: "block", minHeight: 380 }}
+                  style={{ display: "block" }}
                   data-ad-client="ca-pub-3584259871242471"
                   data-ad-slot="3166410619"
                   data-ad-format="auto"
