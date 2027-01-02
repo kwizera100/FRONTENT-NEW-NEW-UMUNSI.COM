@@ -15,7 +15,6 @@ import { SponsorBanner } from "@/components/article/SponsorBanner";
 import { ArticlePaywall } from "@/components/article/ArticlePaywall";
 import { CommentSection } from "@/components/article/CommentSection";
 import { InFeedAd } from "@/components/ads/InFeedAd";
-import { AdSenseInline } from "@/components/ads/AdSenseInline";
 import { MultiplexAd } from "@/components/ads/MultiplexAd";
 import { ArtistBanner } from "@/components/music/ArtistBanner";
 import { formatDate, formatTimeAgo, normalizeMediaUrl } from "@/lib/utils";
@@ -283,7 +282,17 @@ export default async function ArticlePage({ params, searchParams }: Props) {
                 )}
               </div>
 
-              <AdSenseInline slot="3166410619" className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6 lg:sticky lg:top-24" />
+              <div className="bg-white rounded-2xl border border-gray-100 p-4 sm:p-6 lg:sticky lg:top-24">
+                <ins
+                  className="adsbygoogle"
+                  style={{ display: "block", minHeight: 380 }}
+                  data-ad-client="ca-pub-3584259871242471"
+                  data-ad-slot="3166410619"
+                  data-ad-format="auto"
+                  data-full-width-responsive="true"
+                />
+                <script dangerouslySetInnerHTML={{ __html: "(window.adsbygoogle = window.adsbygoogle || []).push({});" }} />
+              </div>
             </aside>
           </div>
         </div>
